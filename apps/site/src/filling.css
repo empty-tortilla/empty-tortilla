@@ -1,0 +1,542 @@
+/* The whole stylesheet behind the demo. Nothing else styles
+   these components. Parts that several components share
+   (input, track, panel, header) are anchored on a tag, so a
+   dialog rule never lands on a tooltip.
+
+   Each colour is a light-dark() pair: the first value on a
+   light page, the second on a dark one, whichever the page's
+   color-scheme says. That is the whole dark theme. */
+.filling {
+  --ink: light-dark(#1e241f, #edebe3);
+  --muted: light-dark(#5d645c, #a9ada2);
+  --line: light-dark(#d5d3c9, #3c443d);
+  --edge: light-dark(#85887c, #727a70); /* control borders, 3:1 */
+  --paper: light-dark(#fff, #1e241f);
+  --wash: light-dark(#f4f3ee, #262d27); /* tracks and wells */
+  --pepper: light-dark(#2f6a4c, #86cba4);
+  --on-pepper: light-dark(#fff, #10241a);
+  --corn: #e9b824;
+  --corn-edge: light-dark(#8a6a00, #e9b824); /* corn's 3:1 outline */
+  --corn-soft: light-dark(#fbefc2, #3d3312);
+  --chili: light-dark(#b3261e, #ff8a7a);
+  --on-chili: light-dark(#fff, #2a0c08);
+  --shadow:
+    0 1px 2px light-dark(rgb(30 36 31 / 0.08), rgb(0 0 0 / 0.4)),
+    0 6px 16px light-dark(rgb(30 36 31 / 0.08), rgb(0 0 0 / 0.3));
+  --radius: 10px;
+  /* The settings card itself. */
+  border: 1px solid var(--line);
+  background: linear-gradient(var(--paper), var(--wash));
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+.filling :focus-visible {
+  outline: 2px solid var(--pepper);
+  outline-offset: 2px;
+}
+
+/* tabs, and the digest picker: a pill track, the chosen one raised */
+.filling empty-tortilla-tabs [data-part='list'],
+.filling [data-empty-tortilla-component-name='toggle-group'] {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 23px; /* a pill on one row, a rounded box when it wraps */
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.filling [data-part='tab'],
+.filling empty-tortilla-toggle-group [data-empty-tortilla-component-name='toggle'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms,
+    box-shadow 150ms;
+}
+.filling [data-part='tab']:hover,
+.filling empty-tortilla-toggle-group [data-empty-tortilla-component-name='toggle']:hover {
+  color: var(--ink);
+}
+/* a dot that lights up corn on the chosen one */
+.filling [data-part='tab']::before,
+.filling empty-tortilla-toggle-group [data-empty-tortilla-component-name='toggle']::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--line);
+  transition: background 150ms;
+}
+.filling [data-part='tab'][data-state='selected'],
+.filling
+  empty-tortilla-toggle-group
+  [data-empty-tortilla-component-name='toggle'][data-state='on'] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.filling [data-part='tab'][data-state='selected']::before,
+.filling
+  empty-tortilla-toggle-group
+  [data-empty-tortilla-component-name='toggle'][data-state='on']::before {
+  background: var(--corn);
+}
+.filling [data-part='indicator'] {
+  display: none;
+}
+
+/* avatar: initials on corn, in a ring */
+.filling [data-empty-tortilla-component-name='avatar'] {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--corn), #f3d46b);
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 0 0 5px var(--corn-edge);
+  color: #1e241f; /* on corn in both themes */
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* labels, and a label the page wrote itself */
+.filling [data-empty-tortilla-component-name='label'],
+.filling .field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* text field and select share one field look */
+.filling [data-part='input-wrapper'],
+.filling [data-part='select-wrapper'] {
+  position: relative;
+  display: flex;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: inset 0 1px 2px light-dark(rgb(30 36 31 / 0.06), rgb(0 0 0 / 0.3));
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+}
+.filling [data-part='input-wrapper']:hover,
+.filling [data-part='select-wrapper']:hover {
+  border-color: var(--ink);
+}
+.filling [data-part='input-wrapper']:focus-within,
+.filling [data-part='select-wrapper']:focus-within {
+  border-color: var(--pepper);
+  outline: 2px solid var(--pepper);
+  outline-offset: -1px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--pepper) 22%, transparent);
+}
+.filling empty-tortilla-text-field [data-part='input'],
+.filling [data-part='select'] {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  outline: 2px solid transparent;
+}
+.filling [data-part='select'] {
+  appearance: none;
+  padding-inline-end: 40px;
+  cursor: pointer;
+}
+.filling [data-part='select-wrapper']::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 16px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.filling [data-part='helper'] {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* switch: corn when on, a springy thumb */
+.filling empty-tortilla-switch [data-part='track'] > button {
+  width: 46px;
+  height: 26px;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--edge);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.2);
+  cursor: pointer;
+  transition: background 200ms;
+}
+.filling empty-tortilla-switch [data-part='track'][data-state='checked'] > button {
+  background: var(--corn);
+}
+.filling empty-tortilla-switch [data-part='thumb'] {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  transition: transform 260ms cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+.filling empty-tortilla-switch [data-part='track'][data-state='checked'] [data-part='thumb'] {
+  background: #1e241f; /* corn is the same in both themes, so is the thumb on it */
+  transform: translateX(20px);
+}
+
+/* checkbox: drawn, with a check mark on corn */
+.filling [data-part='field'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.filling empty-tortilla-checkbox [data-part='input'] {
+  appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--edge);
+  border-radius: 6px;
+  background: var(--paper);
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    border-color 150ms;
+}
+.filling empty-tortilla-checkbox [data-part='input']:checked {
+  border-color: var(--corn-edge);
+  background: var(--corn)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%231e241f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 14px no-repeat;
+}
+.filling empty-tortilla-checkbox label {
+  cursor: pointer;
+}
+
+/* slider: the library's own track, range and thumb are
+   drawn; the native input lies on top, invisible, and does
+   the work (pointer, keys, form value) */
+.filling empty-tortilla-slider [data-part='header'] {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.filling empty-tortilla-slider [data-empty-tortilla-component-name='label'] {
+  margin: 0;
+}
+.filling empty-tortilla-slider [data-part='output'] {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--corn-soft);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.filling empty-tortilla-slider [data-part='control'] {
+  position: relative;
+  height: 28px;
+  margin-top: 6px;
+}
+.filling empty-tortilla-slider [data-part='track'] {
+  position: absolute;
+  inset-inline: 10px;
+  top: 11px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+}
+.filling empty-tortilla-slider [data-part='range'] {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--pepper), var(--corn));
+}
+.filling empty-tortilla-slider [data-part='thumb'] {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--pepper);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  transform: translate(-50%, -50%);
+  transition: transform 120ms;
+}
+.filling empty-tortilla-slider [data-part='input'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.filling empty-tortilla-slider [data-part='control']:has(:focus-visible) [data-part='thumb'] {
+  outline: 2px solid var(--pepper);
+  outline-offset: 2px;
+}
+.filling empty-tortilla-slider [data-part='control']:has(:active) [data-part='thumb'] {
+  transform: translate(-50%, -50%) scale(1.15);
+}
+
+/* progress: a striped bar, pepper into corn */
+.filling [data-empty-tortilla-component-name='progress'] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.filling empty-tortilla-progress [data-part='track'] {
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--line);
+}
+.filling [data-part='bar'] {
+  height: 100%;
+  border-radius: inherit;
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 6px, rgb(255 255 255 / 0.22) 6px 12px),
+    linear-gradient(90deg, var(--pepper), var(--corn));
+}
+
+/* badge: a pill with a status dot */
+.filling [data-empty-tortilla-component-name='badge'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: var(--corn-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+.filling [data-empty-tortilla-component-name='badge']::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--corn-edge);
+}
+
+/* buttons: solid, quiet, and danger */
+.filling [data-empty-tortilla-component-name='button'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--pepper) linear-gradient(rgb(255 255 255 / 0.16), transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    var(--shadow);
+  color: var(--on-pepper);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 120ms,
+    filter 120ms;
+}
+.filling [data-empty-tortilla-component-name='button']:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+.filling [data-empty-tortilla-component-name='button']:active {
+  transform: translateY(1px);
+}
+.filling [data-empty-tortilla-component-name='button'].quiet {
+  border-color: var(--line);
+  background: var(--paper);
+  box-shadow: none;
+  color: var(--pepper);
+}
+.filling [data-empty-tortilla-component-name='button'].danger {
+  background-color: var(--chili);
+  color: var(--on-chili);
+}
+.filling [data-empty-tortilla-component-name='button'].quiet.danger {
+  border-color: color-mix(in srgb, var(--chili) 45%, transparent);
+  background: var(--paper);
+  color: var(--chili);
+}
+
+/* accordion: one card per item, the open one lifted */
+.filling [data-empty-tortilla-component-name='accordion'] {
+  display: grid;
+  gap: 8px;
+}
+.filling empty-tortilla-accordion-item {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  transition: box-shadow 200ms;
+}
+.filling empty-tortilla-accordion-item[data-state='open'] {
+  box-shadow: var(--shadow);
+}
+.filling empty-tortilla-accordion-item [data-part='trigger'] {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.filling [data-part='trigger-icon'] {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--wash);
+  transition: transform 200ms;
+}
+.filling [data-part='trigger-icon'][data-state='open'] {
+  transform: rotate(180deg);
+}
+.filling empty-tortilla-accordion-item [data-part='content'] {
+  padding: 0 14px 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.filling empty-tortilla-accordion-item [data-part='content'][data-state='closed'] {
+  display: none;
+}
+.filling empty-tortilla-accordion-item [data-part='content'] empty-tortilla-dialog {
+  display: block;
+  margin-top: 12px;
+}
+
+/* tooltip */
+.filling [data-empty-tortilla-component-name='tooltip'] {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  box-shadow: var(--shadow);
+  color: var(--paper);
+  font-size: 13px;
+}
+/* The pop-in goes on the popover panel that holds both the bubble and its arrow (a sibling of
+   the bubble), so the arrow appears with the bubble instead of a frame-long moment alone. */
+.filling [data-part='panel']:has(> [data-empty-tortilla-component-name='tooltip']) {
+  animation: pop-in 140ms ease-out;
+}
+.filling [data-part='arrow'] {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--ink);
+  transform: rotate(45deg);
+}
+
+/* dialog: a blurred backdrop, a panel that pops in */
+.filling empty-tortilla-dialog [data-part='overlay'][hidden] {
+  display: none;
+}
+.filling empty-tortilla-dialog [data-part='overlay'] {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: light-dark(rgb(30 36 31 / 0.35), rgb(0 0 0 / 0.6));
+  backdrop-filter: blur(4px);
+  animation: fade-in 160ms ease-out;
+}
+.filling empty-tortilla-dialog [data-part='panel'] {
+  width: min(440px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--chili);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 24px 60px light-dark(rgb(30 36 31 / 0.25), rgb(0 0 0 / 0.6));
+  animation: pop-in 200ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+.filling empty-tortilla-dialog [data-part='header'] {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.filling [data-part='title'] {
+  margin: 0;
+  font-size: 19px;
+}
+.filling [data-part='description'] {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+.filling [data-part='close-button'] {
+  min-width: 32px;
+  min-height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--wash);
+  color: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+.filling [data-part='footer'] {
+  margin-top: 20px;
+}
+.filling [data-part='footer'],
+.filling [slot='footer'] {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filling *,
+  .filling *::before {
+    transition: none;
+    animation: none;
+  }
+}

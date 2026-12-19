@@ -1,0 +1,34 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      stencil:
+        patterns:
+          - '@stencil/*'
+      # Every package here must be on the same Storybook version: a mix does not start.
+      storybook:
+        patterns:
+          - '@storybook/*'
+          - storybook
+          - eslint-plugin-storybook
+      playwright:
+        patterns:
+          - '@playwright/*'
+          - playwright
+    ignore:
+      # A Storybook major is a migration (stories, manager code and the patch in
+      # pnpm-workspace.yaml), done by hand. Minor and patch releases still come as one group.
+      - dependency-name: storybook
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@storybook/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: eslint-plugin-storybook
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

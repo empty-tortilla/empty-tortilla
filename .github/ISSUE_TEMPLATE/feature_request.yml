@@ -1,0 +1,30 @@
+name: Feature request
+description: Propose a new component or component capability
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to build that the current API makes hard?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Sketch the API (props, events, parts). Link to similar primitives in Radix / Ark / React Aria if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: This primitive is headless (no styling opinion).
+          required: true
+        - label: I have searched the open and closed issues for an earlier request for this.

@@ -1,0 +1,89 @@
+name: Deploy site and Storybook
+
+# Publishes one GitHub Pages artifact: the site (apps/site) at the root, Storybook under
+# /storybook/, and under /v/<version>/ the snapshot of every released version.
+#
+# The root shows the newest release, not whatever the branch holds. While the branch's
+# packages/ are that release's, the root is the branch's own build (a change to the site alone
+# is live at once) and that build is kept on the GitHub Release. Once they differ, the root is
+# the build kept there, and the branch's site goes under /next/, where every page says that
+# it is not released. See scripts/site-versions.mjs for the rule and how the trees are put
+# together, and scripts/build-pages.mjs for how each is built.
+
+on:
+  push:
+    branches: [master, main]
+  # A release published by a person. The ones the Release workflow publishes start nothing
+  # (it uses the workflow token): for those, the After release workflow starts this one by
+  # `workflow_dispatch`, once the release has its builds.
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build site and Storybook
+    # Not `ubuntu-latest`: `pnpm install` needs an Ubuntu the installed Playwright has a
+    # chromium build for (see the note in ci.yml).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      # Read the builds attached to the releases, and keep the root's build on the newest one.
+      contents: write
+      # actions/configure-pages reads the Pages settings.
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Its `root` output is `branch` or `release`: which of the two the root is built from.
+      - name: Is the branch ahead of the newest release?
+        id: plan
+        run: node scripts/site-versions.mjs --plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Build the site for the root
+        if: steps.plan.outputs.root == 'branch'
+        run: pnpm pages:build
+      - name: Build the site for /next/
+        if: steps.plan.outputs.root == 'release'
+        run: node scripts/build-pages.mjs --next
+      # Pages keeps nothing from the deploy before, so every deploy carries every release:
+      # the root's build while the branch is ahead, and the snapshots, which go into
+      # v/<version>/ and are listed in versions.json for the version pickers. All of them are
+      # downloaded from the GitHub Releases. Only a deploy of the default branch keeps its
+      # build on the release: one started by hand on another branch does not replace it.
+      - name: Put the deploy together
+        run: node scripts/site-versions.mjs $STORE
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STORE: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && '--store' || '' }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/site/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,295 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Theming Tokens" />
+
+# Theming
+
+empty-tortilla has zero styling opinions. You style components with class props or with attribute selectors (`data-part`, refined by `data-state`) — pick whichever fits your stack.
+
+> **Ready-made themes.** That CSS does not have to start from an empty file. The
+> [ready-made themes](https://css-themes.empty-tortilla.com/) are finished stylesheets for every
+> component, written with the attribute selectors described below: import one and use it as it
+> is, or change its colours, type and corners until it is yours.
+
+## 1. Class props (`outerClass`, `<part>Class`)
+
+Every component that renders markup of its own exposes class props, one per rendered element. Pass Tailwind utilities, CSS-module classes, or plain class names:
+
+```html
+<empty-tortilla-button
+  label="Save"
+  outer-class="px-4 py-2 rounded bg-indigo-600 text-white font-medium"
+></empty-tortilla-button>
+```
+
+## 2. `data-part` attribute selectors
+
+Every element a component renders _inside_ itself carries a `data-part`. Target them from
+plain CSS — no class needed:
+
+```css
+empty-tortilla-dialog [data-part='overlay'] {
+  background: rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(4px);
+}
+
+empty-tortilla-dialog [data-part='panel'] {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 24px;
+}
+```
+
+**The outer element a component renders is not a part.** It carries
+`data-empty-tortilla-component-name` instead. In most components it is the first element inside
+the custom-element tag, and the tag is in the light DOM too, so you can select either one:
+
+```css
+/* the <button> the component renders */
+[data-empty-tortilla-component-name='button'] { … }
+/* the custom-element tag around it */
+empty-tortilla-button { … }
+```
+
+`data-part` is reserved for a component's _inner_ parts. The outer element never carries one,
+because a name shared by every component would match a composite _and_ everything it composes
+— ambiguous by construction. The component-name attribute identifies it instead, and it is
+unique.
+
+## 3. `data-state` attribute selectors
+
+Stateful components expose `data-state`. Style by state without needing to watch props:
+
+```css
+empty-tortilla-dialog [data-part='overlay'][data-state='open'] {
+  animation: fade-in 150ms ease-out;
+}
+
+empty-tortilla-accordion-item [data-part='trigger'][data-state='open'] {
+  color: var(--accent);
+}
+```
+
+## 4. Composed components and `data-empty-tortilla-component-name`
+
+Many components are built from others: cascader composes popover, listbox and tree; tour,
+tooltip, combobox and mention float their panels inside popover; textarea is text-field in
+`multiline` mode, switch is toggle with `pressedRole="switch"`, menubar-menu is a
+dropdown-menu; figure composes aspect-ratio, spinner and empty-state; date-time-picker
+composes date-picker, which composes calendar and time-picker.
+
+That means **a `data-part` value can appear more than once in one component's subtree** — once
+for the component itself and once for something it composes.
+
+No component has a `root` part, for exactly that reason (see section 2). A few shared names
+remain, and they behave the same way.
+
+### The rule
+
+`data-part` names a part **within** a component. It is never a component selector on its own.
+Any rule that crosses a component boundary anchors on `data-empty-tortilla-component-name`
+first:
+
+```css
+/* Wrong: matches the helper of every control in the form, and of everything they compose. */
+.form [data-part='helper'] {
+  margin-top: 8px;
+}
+
+/* Right: anchored on the component, down to the one helper you mean. Select draws its helper
+   through the field it composes, so the path goes through that field. */
+.form
+  [data-empty-tortilla-component-name='select']
+  > empty-tortilla-field
+  > [data-empty-tortilla-component-name='field']
+  > [data-part='helper'] {
+  margin-top: 8px;
+}
+```
+
+### Excluding a composed component's parts
+
+Anchoring alone is not always enough, because a descendant selector still reaches inside a
+composed child:
+
+```css
+/* Matches figure's own title AND the composed empty-state's title. */
+[data-empty-tortilla-component-name='figure'] [data-part='title'] { … }
+```
+
+Use the child combinator when you mean _this component's own_ part. A composed child's parts
+always live inside that child's element, so they can never be a direct child of your
+component's root:
+
+```css
+/* figure's own header title only. */
+[data-empty-tortilla-component-name='figure'] > [data-part='header'] > [data-part='title'] { … }
+
+/* select's own helper text (drawn by the field it composes), not the helper of a checkbox
+   it also composes. */
+[data-empty-tortilla-component-name='select'] > empty-tortilla-field > [data-empty-tortilla-component-name='field'] > [data-part='helper'] { … }
+```
+
+### Where this actually bites
+
+Parts shared between a component and something it composes (`pnpm audit:parts` in the
+repository prints the current list):
+
+| Component                 | Shared part names                               | With                                                                                                                                    |
+| ------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `chat-composer`           | `count`, `toolbar`                              | `text-field` (`count`), `rich-text` (`toolbar`)                                                                                         |
+| `combobox`, `tag-input`   | `close-button`                                  | `chip`                                                                                                                                  |
+| `context-menu`            | `trigger`                                       | `popover`                                                                                                                               |
+| `date-picker`             | `trigger`, `input-wrapper`, `icon`, `footer`    | `time-picker` (and `trigger` with `popover`)                                                                                            |
+| `figure`                  | `title`, `description`                          | `empty-state`                                                                                                                           |
+| `menubar-menu`            | `trigger-button`                                | `dropdown-menu` — never both rendered: the menubar's button replaces it                                                                 |
+| `navigation-menu-item`    | `trigger`                                       | `collapsible`                                                                                                                           |
+| `rating`                  | `required-text`                                 | `label`                                                                                                                                 |
+| `scheduler`               | `day-description`                               | `calendar` — the same thing: a day's hidden description, the month view's from the calendar, the week and day views' from the scheduler |
+| `scheduler` (its toolbar) | `previous-button`, `next-button`, `view-button` | `calendar`                                                                                                                              |
+| `time-picker`             | `trigger`; `helper`, `error`                    | `popover`; `field`                                                                                                                      |
+
+The outer element carries no part at all — `data-empty-tortilla-component-name` is unique per
+component — so a composite never shares a "root" with what it composes.
+
+### Why these are not renamed away
+
+The library renames a part when the _same name means a different thing_ — cascader's trigger
+is a button while its composed popover's `trigger` is a wrapper, so cascader's is
+`trigger-button`; tour's dialog is `step-panel` because popover's `panel` is its container.
+
+It does **not** rename when the same name means the same _kind_ of thing. A figure's title and
+an empty state's title are both titles; a select's helper and a checkbox's helper are both
+helper text. Styling both is often what you actually wanted, and where it is not, the child
+combinator above gives you precision without a second vocabulary to learn.
+
+## 5. Other state-shaped attributes
+
+`data-state` is the common one, but a few components publish a second attribute where one
+axis of state is not enough. Style against these rather than re-deriving the value in CSS:
+
+| Attribute          | Component | Values                                                                   |
+| ------------------ | --------- | ------------------------------------------------------------------------ |
+| `data-level`       | meter     | `optimum` / `suboptimum` / `critical`, or your own `segments` names      |
+| `data-placement`   | status    | `top-start` / `top-end` / `bottom-start` / `bottom-end` (indicator mode) |
+| `data-orientation` | several   | `horizontal` / `vertical`                                                |
+
+```css
+/* Colour by meaning, not by number — a threshold hard-coded here breaks the moment the
+   meter's range changes. */
+[data-empty-tortilla-component-name='meter'][data-level='critical'] [data-part='fill'] {
+  background: var(--danger);
+}
+```
+
+## 6. Translating the copy
+
+Components ship English defaults, and **every string a user can read or hear is a prop** — the
+button labels, the `aria-label`s, the placeholders, the empty-state text. There is no CSS-style
+escape hatch for a string inside a render, so anything not exposed as a prop would be
+untranslatable; the library is audited to make sure none is.
+
+```html
+<empty-tortilla-calendar
+  previous-month-label="Mois précédent"
+  next-month-label="Mois suivant"
+></empty-tortilla-calendar>
+```
+
+Strings with structure take `{token}` placeholders rather than being built by concatenation,
+because word order differs by language:
+
+```html
+<empty-tortilla-data-table
+  reorderable
+  reorder-handle-label="Réorganiser {column}"
+  move-column-start-label="Déplacer avant"
+  move-column-end-label="Déplacer après"
+  column-moved-label="{column} déplacée en position {position} sur {total}"
+></empty-tortilla-data-table>
+```
+
+Where a string is also a slot — an empty state, say — you can use either: the prop for a plain
+string, the slot when it needs markup.
+
+## Design tokens
+
+The library ships no tokens. The styled stories in this Storybook need some, though — they are
+one design, in a light and a dark rendering — so they share a small demo theme. It is the
+consumer's side of the contract, written once, and it is yours to copy or to replace:
+
+```css
+:root {
+  color-scheme: light dark;
+
+  --demo-bg: light-dark(#ffffff, #0f172a); /* the page */
+  --demo-surface: light-dark(#ffffff, #1e293b); /* cards, inputs, popups */
+  --demo-muted: light-dark(#f1f5f9, #334155); /* hover, tracks, chips */
+  --demo-fg: light-dark(#0f172a, #f1f5f9);
+  --demo-fg-muted: light-dark(#475569, #cbd5e1);
+  --demo-line: light-dark(#e2e8f0, #334155); /* separators */
+  --demo-line-strong: light-dark(#78889e, #7d8ca3); /* the 3:1 edge of a control */
+  --demo-accent: light-dark(#4f46e5, #818cf8);
+  --demo-on-accent: light-dark(#ffffff, #0f172a);
+  --demo-ring: light-dark(#4f46e5, #818cf8);
+  /* … danger, success, warning, info, shadows, radii */
+}
+```
+
+The whole file is `apps/storybook/.storybook/story-theme.css`. Three things about it are worth
+taking even if you take none of its colours:
+
+- **Each token is a `light-dark()` pair**, so the theme follows the page's `color-scheme`.
+  `color-scheme: light dark` tracks the operating system with no script at all; a theme switch
+  only has to set `color-scheme: dark` (or `light`) on the root. The browser's own controls,
+  scrollbars and the unstyled stories follow the same property.
+- **Roles, not shades.** A story says `var(--demo-surface)` or `bg-surface`, never `#fff` or
+  `bg-white`, so there is exactly one place where "what colour is a popup in the dark" is
+  decided. `pnpm audit:theme` fails on any colour a story paints from outside the theme.
+- **The pairs are checked for contrast.** Text tokens meet 4.5:1 on every surface they are
+  meant for, fills and the focus ring and `line-strong` meet 3:1, in both themes — the same
+  audit computes it from the file.
+
+The `CSS — …` stories use the custom properties directly. The `Tailwind — …` stories use
+utilities mapped onto the same properties, in `apps/storybook/.storybook/tailwind.css`:
+
+```css
+@theme inline {
+  --color-surface: var(--demo-surface);
+  --color-fg: var(--demo-fg);
+  --color-line: var(--demo-line);
+  --color-accent: var(--demo-accent);
+  /* … */
+}
+```
+
+so `bg-surface text-fg border-line` flips with the theme and needs no `dark:` variant. The
+toolbar's **Theme** switch (System / Light / Dark) is how you see both; the showcase site
+passes its own setting to the story frame the same way (`&globals=theme:dark`).
+
+The focus indicator in every styled story is a real outline in the ring colour —
+`outline: 2px solid var(--demo-ring); outline-offset: 2px` on `:focus-visible` — rather than a
+box-shadow, because forced-colors mode drops shadows and keeps outlines.
+
+### Prefer logical properties
+
+Components position themselves with logical CSS (`margin-inline`, `inset-inline-start`,
+`inline-size`) so they mirror in a right-to-left layout without a second set of rules. Styling
+them with physical `left`/`right`/`margin-left` re-introduces the problem the component just
+avoided — a bled banner that reaches the wrong edge, or a status dot pinned to the wrong
+corner. `transform: translate()` is the one that catches people out: it has no logical form
+and never mirrors, so flip its inline component yourself when direction matters.
+
+## `prefers-reduced-motion`
+
+Components with motion expose a `disableAnimations` prop — currently `accordion-item`,
+`alert`, `alert-dialog`, `collapsible`, `combobox`, `command-palette`, `date-picker`,
+`date-time-picker`, `dialog`, `dropdown-menu`, `marquee`, `popover`, `rolling-number`, `sheet`,
+`skeleton`, `spinner`,
+`time-picker`, `toast`, `toast-provider` and `tooltip`. Wire it from a user preference or media query:
+
+```ts
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+```
+
+With `disableAnimations` set, a component marks its animated element with `data-no-animation`, which your CSS can select on. For the page's own motion, combine it with an attribute of your own on `<html>` (`data-motion="reduced"`, say) to drive your CSS animation suppression alongside the component's opt-out.

@@ -1,0 +1,27 @@
+diff --git a/dist/core-server/presets/common-manager.js b/dist/core-server/presets/common-manager.js
+index dc478d00113392b521ca19190c57f3e9fe9b25b8..688c4bef86095c057f96a43e28bf3eee8ebcb95b 100644
+--- a/dist/core-server/presets/common-manager.js
++++ b/dist/core-server/presets/common-manager.js
+@@ -4000,12 +4000,20 @@ import React34 from "react";
+ import { addons as addons4, types as types2 } from "storybook/manager-api";
+ 
+ // src/actions/components/Title.tsx
+-import React29 from "react";
++import React29, { useState as useStateTitle } from "react";
+ import { Badge as Badge2 } from "storybook/internal/components";
+ import { STORY_CHANGED } from "storybook/internal/core-events";
+ import { useAddonState, useChannel as useChannel2, useStorybookApi as useStorybookApi3 } from "storybook/manager-api";
++// empty-tortilla patch: the badge's count is the tab title's own state, not manager-wide
++// addon state. `useAddonState` wrote it into the manager store, so every logged action
++// re-rendered the whole manager (every addon panel, the Controls table included: 60-90 ms
++// per action with ~50 controls) and echoed the count back to the preview. Kept in a module
++// variable so it survives the tab remounting, as it did in the store.
++var actionsTitleCount = { count: 0 };
+ function Title2() {
+-  let selectedPanel = useStorybookApi3().getSelectedPanel(), [{ count }, setCount] = useAddonState(ADDON_ID2, { count: 0 });
++  let selectedPanel = useStorybookApi3().getSelectedPanel(), [{ count }, setTitleCount] = useStateTitle(actionsTitleCount), setCount = (update) => {
++    actionsTitleCount = update(actionsTitleCount), setTitleCount(actionsTitleCount);
++  };
+   useChannel2({
+     [EVENT_ID]: () => {
+       setCount((c2) => ({ ...c2, count: c2.count + 1 }));
