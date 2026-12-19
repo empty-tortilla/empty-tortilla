@@ -19,7 +19,7 @@
     "@storybook/addon-vitest": "^10.6.0",
     "@storybook/web-components-vite": "^10.6.0",
     "@tailwindcss/vite": "^4.2.2",
-    "@vitest/browser": "^4.1.2",
+    "@vitest/browser": "^4.1.10",
     "@vitest/browser-playwright": "^4.1.2",
     "@vitest/coverage-istanbul": "4.1.2",
     "eslint-plugin-storybook": "10.6.0",
