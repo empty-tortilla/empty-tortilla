@@ -20,7 +20,7 @@
   "devDependencies": {
     "@analogjs/vite-plugin-angular": "^2.4.5",
     "@angular/build": "^21.0.0",
-    "@angular/compiler": "^21.0.0",
+    "@angular/compiler": "^21.2.20",
     "@angular/compiler-cli": "^21.0.0",
     "@playwright/test": "^1.58.2",
     "typescript": "^5.9.3",
