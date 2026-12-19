@@ -26,7 +26,7 @@ jobs:
       # npm provenance: the registry checks each package's `repository.url` against this repo.
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
