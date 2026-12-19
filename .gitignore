@@ -1,0 +1,57 @@
+node_modules/
+dist/
+.tsbuild/
+www/
+# Copies of the build an e2e run serves (E2E_WWW in packages/core/playwright.config.ts)
+www-*/
+.turbo/
+*.tsbuildinfo
+.DS_Store
+
+# Playwright
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Storybook
+storybook-static/
+
+# Internal docs — not for version control
+claude-docs/
+
+# Stencil's build cache and logs
+.stencil/
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Local environment files (never commit secrets); keep a template if one is added
+.env
+.env.*
+!.env.example
+
+# Packed tarballs (npm pack / pnpm pack)
+*.tgz
+
+# Tool caches
+.eslintcache
+.stylelintcache
+.cache/
+.vite/
+.angular/
+.svelte-kit/
+blob-report/
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.swp
+*~
+Thumbs.db
+
+# Claude Code: per-machine settings and worktrees (a shared .claude/settings.json stays tracked)
+**/.claude/settings.local.json
+**/.claude/worktrees/

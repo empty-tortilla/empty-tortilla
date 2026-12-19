@@ -1,0 +1,62 @@
+name: Deploy site and Storybook
+
+# Publishes one GitHub Pages artifact: the site (apps/site) at the root, Storybook under
+# /storybook/, and under /v/<version>/ the snapshot of every released version. See
+# scripts/build-pages.mjs for how the first two are assembled and scripts/site-versions.mjs
+# for the snapshots.
+
+on:
+  push:
+    branches: [master, main]
+  # A release published by a person. The ones the Release workflow publishes start nothing
+  # (it uses the workflow token): for those, the After release workflow starts this one by
+  # `workflow_dispatch`, once the release has its snapshot.
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    name: Build site and Storybook
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm pages:build
+      # Pages keeps nothing from the deploy before, so every deploy carries every release:
+      # their snapshots are downloaded from the GitHub Releases into v/<version>/ and listed
+      # in versions.json, which the version pickers read.
+      - name: Add the released versions
+        run: pnpm pages:versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/site/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

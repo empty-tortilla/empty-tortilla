@@ -1,0 +1,29 @@
+{
+  "name": "@empty-tortilla/angular-smoke",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:smoke": "pnpm build && playwright test"
+  },
+  "dependencies": {
+    "@angular/common": "^21.2.9",
+    "@angular/core": "^21.2.9",
+    "@angular/forms": "^21.0.0",
+    "@angular/platform-browser": "^21.0.0",
+    "@empty-tortilla/angular": "workspace:*",
+    "@empty-tortilla/core": "workspace:*",
+    "@iconify-icons/mdi": "^2.0.0"
+  },
+  "devDependencies": {
+    "@analogjs/vite-plugin-angular": "^2.4.5",
+    "@angular/build": "^21.0.0",
+    "@angular/compiler": "^21.0.0",
+    "@angular/compiler-cli": "^21.0.0",
+    "@playwright/test": "^1.58.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.8"
+  }
+}

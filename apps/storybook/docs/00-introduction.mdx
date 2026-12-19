@@ -1,0 +1,72 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+export const Wip = () => (
+  <span
+    style={{
+      display: 'inline-block',
+      padding: '2px 9px',
+      borderRadius: 999,
+      background: '#fbefc2',
+      color: '#1e241f',
+      fontSize: 13,
+      fontWeight: 600,
+      whiteSpace: 'nowrap',
+    }}
+  >
+    Work in progress
+  </span>
+);
+
+# empty-tortilla
+
+A **headless** web component library built on Stencil. Components ship logic, ARIA wiring and keyboard behavior — _not_ styling. Bring your own CSS, Tailwind classes, or design tokens via the `outerClass` / `<part>Class` props.
+
+> <Wip /> **Accessibility.** Roles, keyboard handling and announcements are built in and every
+> component is scanned with axe-core, but they are not yet tested with every screen reader, browser
+> and device.
+
+## Why web components
+
+- **Framework-agnostic.** One implementation powers typed wrappers for React, Vue and Angular, and a one-import package for Svelte.
+- **Tree-shakable.** Import only the tags you use from `@empty-tortilla/core/components/*`.
+- **Light DOM.** No shadow DOM anywhere — your CSS reaches inside.
+
+## Consumption paths
+
+| Path    | Package                   | Import                                                               |
+| ------- | ------------------------- | -------------------------------------------------------------------- |
+| Vanilla | `@empty-tortilla/core`    | `import { defineCustomElements } from '@empty-tortilla/core/loader'` |
+| React   | `@empty-tortilla/react`   | `import { EmptyTortillaButton } from '@empty-tortilla/react'`        |
+| Vue 3   | `@empty-tortilla/vue`     | `import { EmptyTortillaButton } from '@empty-tortilla/vue'`          |
+| Angular | `@empty-tortilla/angular` | `import { EmptyTortillaButton } from '@empty-tortilla/angular'`      |
+| Svelte  | `@empty-tortilla/svelte`  | `import '@empty-tortilla/svelte'` (registers every tag)              |
+
+## What's in the box
+
+- **122 components** across 7 categories — display, feedback, form, interactive, layout,
+  navigation, overlay — in **121 component folders**, registering **143 custom elements**
+  once sub-components (`-item`, `-option`, `-step`) are counted. (Components are counted one
+  per documented component with its own Storybook story file — a folder such as `toast` holds
+  two; elements are the registered `empty-tortilla-*` tags.)
+- **Every component has** a `.spec.ts` (unit), an `.e2e.ts` (Playwright) and a `.stories.ts`
+  with interaction tests. Each is scanned with axe in at least one of them, and about two in
+  three have visual baselines.
+- **Form integration** via `ElementInternals` (FormData, reset, validation), Angular
+  `ControlValueAccessor`, and Vue `v-model`.
+- **Floating UI** positioning for tooltip, popover, combobox, select, dropdown-menu, context-menu, cascader, tour, and the
+  date and time pickers.
+- **Translatable.** Every user-visible string — labels, `aria-label`s, placeholders, empty
+  states — is a prop with an English default, so no copy is locked inside a render. See
+  [theming §6](?path=/docs/theming-tokens--docs).
+- **Right-to-left aware.** Components whose keys run along the inline axis follow the writing
+  direction rather than hardcoding `ArrowRight` = next — see the
+  [keyboard cheat sheet](?path=/docs/keyboard--docs).
+
+## Next steps
+
+- [Theming Tokens](?path=/docs/theming-tokens--docs) — how to style without forking.
+- [Composition Recipes](?path=/docs/composition-recipes--docs) — stacking primitives for dialogs, command palettes, etc.
+- [Keyboard cheat sheet](?path=/docs/keyboard--docs) — one-page reference for the components with keys of their own.
+- [Browser support](?path=/docs/browser-support--docs).

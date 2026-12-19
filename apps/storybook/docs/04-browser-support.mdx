@@ -1,0 +1,59 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Browser support" />
+
+# Browser support
+
+## Runtime
+
+| Browser        | Version |
+| -------------- | ------- |
+| Chrome         | 100+    |
+| Edge           | 100+    |
+| Firefox        | 100+    |
+| Safari         | 15.4+   |
+| iOS Safari     | 15.4+   |
+| Android Chrome | 100+    |
+
+The floor is driven by these platform features:
+
+- **Custom Elements v1**. **ElementInternals** (form participation) arrived last in Safari, in 16.4: below it the components work but take no part in forms (see Known limitations).
+- **`crypto.getRandomValues`** for generated ids (all evergreen, on any origin). `crypto.randomUUID` is used when present but not required: it exists only in a secure context, so on a plain-http origin (a LAN address opened on a phone, an http intranet) `utils/id.ts` falls back.
+- **ResizeObserver** (all evergreen).
+- **ES2021 syntax** — optional chaining, nullish coalescing, logical assignment. The published code is compiled to ES2021 and no lower (`packages/core/tsconfig.json`): every browser above has it, and it is about 5% smaller than the same code written out for ES2017. A bundler has to be able to parse it — webpack 5, Vite, Rollup, esbuild and the current framework CLIs all do; webpack 4 does not.
+- **Native `<dialog>`** is _not_ required — dialog primitive ships its own focus trap and overlay.
+
+Older targets will need polyfills (`@webcomponents/webcomponentsjs`, `element-internals-polyfill`) and a transpile step of their own for the syntax; they aren't tested in CI.
+
+## Cross-browser E2E
+
+Playwright runs the suite on **Chromium**, **Firefox** and **WebKit** (WebKit in CI, or locally
+with `pnpm test:e2e:webkit`). Screenshots are compared in all three engines, inside one fixed
+container image so that fonts render the same.
+
+Running more than one engine is not ceremony. Two bugs in this library were visible in exactly one of
+them: an absolutely-positioned indicator landed on the wrong corner in Firefox while passing
+in Chromium, and an assertion about a clipped element was true in Chromium and false — and
+correctly so — in Firefox.
+
+## Framework versions
+
+| Framework | Version range |
+| --------- | ------------- |
+| React     | 18 or 19      |
+| Vue       | ≥ 3.4.38      |
+| Angular   | ≥ 21          |
+| Svelte    | ≥ 4           |
+
+## Server rendering
+
+The components render in the browser: on the server a wrapper outputs the bare tag with its
+attributes, and the element renders once the page's scripts run. Setup guides for Next.js (App
+Router), Nuxt and SvelteKit are in the repository, under `docs/ssr/`.
+
+Generating an id never throws: it works during server rendering and on non-secure origins.
+
+## Known limitations
+
+- Custom elements don't render their innerHTML on the server unless the host framework supports declarative shadow DOM or custom-element SSR. For now, plan on client-side hydration for anything interactive.
+- Safari pre-16.4 does not implement form-associated custom elements. Form participation silently no-ops; the UI still works.

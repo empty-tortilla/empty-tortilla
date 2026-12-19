@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>empty-tortilla</title>
+  <mask id="seam" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+    <rect width="64" height="64" fill="#fff" />
+    <path d="M23.9 8.35A25 25 0 0 0 55.65 40.1Z" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round" />
+  </mask>
+  <rect width="64" height="64" fill="#151916" />
+  <g mask="url(#seam)">
+    <path fill="#edebe3" d="M55.65 40.1A25 25 0 1 1 23.9 8.35L24.94 12.22A23 23 0 0 0 51.78 39.06Z" />
+    <path fill="#e9b824" d="M23.9 8.35A25 25 0 0 0 55.65 40.1Z" />
+  </g>
+</svg>

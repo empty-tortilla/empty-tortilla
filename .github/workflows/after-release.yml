@@ -1,0 +1,158 @@
+name: After release
+
+# Gives a published version its place on the site. The site keeps a snapshot of every release
+# (the site as it was: its components, API tables and Storybook) under /v/<version>/, and
+# GitHub Pages keeps nothing between deploys, so the snapshot has to live somewhere: this
+# workflow builds it from the release's tag and attaches it to the GitHub Release as
+# site-<version>.tar.gz. Every deploy then puts the attached snapshots back under the latest
+# site (scripts/site-versions.mjs).
+#
+# It runs after every Release run and works out by itself whether there is something to do;
+# the Release workflow hands it nothing. Most Release runs only open or update the
+# "chore: release packages" pull request, or find nothing to publish: there is then no
+# GitHub Release tagged <core package>@<version> for the version in packages/core/package.json,
+# and this stops. When the release is there and already has its snapshot, it stops too, so
+# a Release run that is started again changes nothing.
+#
+# Why a workflow of its own, started by `workflow_run`: the Release workflow publishes with the
+# workflow token, and what that token does starts no other workflow. So `release: published`
+# in the deploy workflow never fires for these releases, and neither would a `release` or tag
+# trigger here. `workflow_run` and `workflow_dispatch` are the two that do work, which is also
+# why the last step starts the deploy itself instead of counting on an event.
+#
+# By hand (Actions → After release → Run workflow), with a version: builds that release's
+# snapshot again and replaces the attached one. For a release that has none yet, or one whose
+# snapshot was built for another address (the site moved to another base path).
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build the snapshot of, e.g. 0.1.0 (empty: the one in packages/core/package.json)'
+        type: string
+        required: false
+
+# One run at a time per released commit (or per version asked for by hand): two releases
+# close together each get their snapshot, and the same one is never built twice at once.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_sha || inputs.version || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    name: Site snapshot of the release
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      # Attach the snapshot to the release.
+      contents: write
+      # Start the deploy workflow.
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Is there a release without its snapshot?
+        id: release
+        env:
+          # Through the environment, never written into the script: it is typed by a person.
+          ASKED_VERSION: ${{ inputs.version }}
+          BY_HAND: ${{ github.event_name == 'workflow_dispatch' }}
+          # The commit the Release run was for, or the one this was started on by hand.
+          COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          # The core package's package.json at that commit: its name, and the version when
+          # none was asked for. Read through the API, so nothing is checked out yet.
+          package="$RUNNER_TEMP/core-package.json"
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GH_REPO/contents/packages/core/package.json?ref=$COMMIT" > "$package"
+          version="${ASKED_VERSION:-$(jq -r .version "$package")}"
+          # The version becomes a tag, a file name and a folder: semver, no build metadata.
+          # Matched whole, by the shell: grep would accept a second line after a good first one.
+          semver='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+          if [[ ! "$version" =~ $semver ]]; then
+            echo "::error::Not a version: it has to read like 0.1.0 or 1.0.0-beta.1."
+            exit 1
+          fi
+          tag="$(jq -r .name "$package")@${version}"
+          asset="site-${version}.tar.gz"
+
+          problem="$RUNNER_TEMP/release-view-error.txt"
+          if ! assets="$(gh release view "$tag" --json assets --jq '.assets[].name' 2> "$problem")"; then
+            # Anything but "there is no such release" is a failure, not an answer.
+            if ! grep -qi 'not found' "$problem"; then
+              cat "$problem" >&2
+              exit 1
+            fi
+            if [ "$BY_HAND" = 'true' ]; then
+              echo "::error::There is no release tagged $tag."
+              exit 1
+            fi
+            echo "No release tagged $tag: that Release run published nothing. Nothing to do."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$BY_HAND" != 'true' ] && printf '%s\n' "$assets" | grep -Fxq "$asset"; then
+            echo "The release $tag already has $asset. Nothing to do."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "Building the site snapshot of $tag."
+          {
+            echo "build=true"
+            echo "version=$version"
+            echo "tag=$tag"
+            echo "asset=$asset"
+          } >> "$GITHUB_OUTPUT"
+
+      # The source the release was published from: the snapshot is that version's own site,
+      # built by that version's own scripts.
+      - uses: actions/checkout@v4
+        if: steps.release.outputs.build == 'true'
+        with:
+          ref: refs/tags/${{ steps.release.outputs.tag }}
+
+      - uses: pnpm/action-setup@v4
+        if: steps.release.outputs.build == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.release.outputs.build == 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+        if: steps.release.outputs.build == 'true'
+
+      # The site with base /v/<version>/ and Storybook beside it, in apps/site/dist.
+      - name: Build the snapshot
+        if: steps.release.outputs.build == 'true'
+        run: node scripts/build-pages.mjs --snapshot
+
+      - name: Attach it to the release
+        if: steps.release.outputs.build == 'true'
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+          ASSET: ${{ steps.release.outputs.asset }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          # A tag from before snapshots existed has a build script that does not know
+          # --snapshot and builds the latest site instead. That is not attached.
+          if [ "$(jq -r .version apps/site/dist/snapshot.json 2> /dev/null)" != "$VERSION" ]; then
+            echo "::error::The source at $TAG did not build a snapshot of $VERSION: it has to hold scripts/build-pages.mjs with --snapshot."
+            exit 1
+          fi
+          tar -czf "$ASSET" -C apps/site/dist .
+          gh release upload "$TAG" "$ASSET" --clobber
+
+      # The deploy collects every release's snapshot, this one included, and publishes the site.
+      # Started here: nothing this workflow does with its token would start it otherwise.
+      - name: Deploy the site
+        if: steps.release.outputs.build == 'true'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh workflow run deploy-pages.yml --ref "$DEFAULT_BRANCH"
