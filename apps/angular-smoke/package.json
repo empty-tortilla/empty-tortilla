@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@angular/common": "^21.2.9",
-    "@angular/core": "^21.2.9",
+    "@angular/core": "^21.2.20",
     "@angular/forms": "^21.0.0",
     "@angular/platform-browser": "^21.0.0",
     "@empty-tortilla/angular": "workspace:*",
