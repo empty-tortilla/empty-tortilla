@@ -1,0 +1,24 @@
+{
+  "name": "@empty-tortilla/svelte-smoke",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:smoke": "pnpm build && playwright test"
+  },
+  "dependencies": {
+    "@empty-tortilla/core": "workspace:*",
+    "@empty-tortilla/svelte": "workspace:*",
+    "@iconify-icons/mdi": "^2.0.0",
+    "svelte": "^5.61.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@sveltejs/vite-plugin-svelte": "^5.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4"
+  }
+}

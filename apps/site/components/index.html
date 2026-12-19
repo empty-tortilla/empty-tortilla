@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Components · empty-tortilla</title>
+    <meta
+      name="description"
+      content="Every empty-tortilla element: a live story, its props, events, slots and parts, and a link into Storybook."
+    />
+    <link rel="canonical" href="%SITE_URL%components/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="empty-tortilla" />
+    <meta property="og:url" content="%SITE_URL%components/" />
+    <meta property="og:title" content="Components · empty-tortilla" />
+    <meta
+      property="og:description"
+      content="Every empty-tortilla element: a live story, its props, events, slots and parts, and a link into Storybook."
+    />
+    <meta property="og:image" content="%SITE_URL%og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="empty-tortilla: Components with nothing inside. npm install @empty-tortilla/core"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // The Theme setting, applied before first paint so a stored choice never flashes the
+      // other theme. src/page.ts reads the same key and takes over once the page is up.
+      (function () {
+        var setting = null;
+        try {
+          setting = localStorage.getItem('empty-tortilla-theme');
+        } catch (e) {
+          // Storage is blocked: follow the system.
+        }
+        if (setting !== 'light' && setting !== 'dark') setting = 'system';
+        // Without light-dark() the stylesheets only have the light page (see site.css).
+        if (!CSS.supports('color', 'light-dark(#000, #fff)')) setting = 'light';
+        var dark =
+          setting === 'dark' ||
+          (setting === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        var root = document.documentElement;
+        root.style.colorScheme = setting === 'system' ? 'light dark' : setting;
+        root.dataset.theme = dark ? 'dark' : 'light';
+        root.dataset.themeSetting = setting;
+        // The notice about the ready-made themes stays away once dismissed
+        // (src/themes-notice.ts keeps the choice; site.css hides the band).
+        try {
+          if (localStorage.getItem('empty-tortilla-themes-notice') === 'dismissed') {
+            root.dataset.themesNotice = 'dismissed';
+          }
+        } catch (e) {
+          // Storage is blocked: the notice shows.
+        }
+      })();
+    </script>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <!-- Stylesheets are linked here, not imported from the page script: a link in <head> blocks
+         the first paint until it has loaded, in development too, so the page never shows
+         unstyled. (The dev server injects script-imported CSS after the page has painted.) -->
+    <link rel="stylesheet" href="../src/prehydrate.css" />
+    <link rel="stylesheet" href="../src/site.css" />
+    <link rel="stylesheet" href="../src/showcase.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="showcase-body">
+    <empty-tortilla-skip-nav
+      target="#element"
+      hide-until-focus="false"
+      link-class="skip"
+    ></empty-tortilla-skip-nav>
+    <header class="top">
+      <empty-tortilla-link class="brand" href="../" outer-class="wordmark">
+        <!-- The mark from logos/mark.svg, inline so it takes the page's colours. -->
+        <svg viewBox="4 4 56 56" width="24" height="24" aria-hidden="true">
+          <path d="M55.65 40.1A25 25 0 1 1 23.9 8.35L24.94 12.22A23 23 0 0 0 51.78 39.06Z" />
+          <path class="fold" d="M23.9 8.35A25 25 0 0 0 55.65 40.1Z" />
+        </svg>
+        empty-tortilla
+      </empty-tortilla-link>
+      <nav aria-label="Site">
+        <empty-tortilla-link href="../#idea" label="The idea"></empty-tortilla-link>
+        <empty-tortilla-link href="../#reuse" label="Reuse"></empty-tortilla-link>
+        <empty-tortilla-link href="./" label="Components" aria-current="page"></empty-tortilla-link>
+        <empty-tortilla-link external href="https://css-themes.empty-tortilla.com/" label="Themes"
+          ><span slot="end-icon" class="external-mark"
+            ><empty-tortilla-icon icon="lucide:external-link" size="14"></empty-tortilla-icon
+            ><span class="visually-hidden"> (opens in a new tab)</span></span
+          ></empty-tortilla-link
+        >
+        <empty-tortilla-link external data-sb="" href="#" label="Storybook"
+          ><span slot="end-icon" class="external-mark"
+            ><empty-tortilla-icon icon="lucide:external-link" size="14"></empty-tortilla-icon
+            ><span class="visually-hidden"> (opens in a new tab)</span></span
+          ></empty-tortilla-link
+        >
+        <empty-tortilla-link
+          external
+          href="https://github.com/empty-tortilla/empty-tortilla"
+          label="GitHub"
+          ><span slot="end-icon" class="external-mark"
+            ><empty-tortilla-icon icon="lucide:external-link" size="14"></empty-tortilla-icon
+            ><span class="visually-hidden"> (opens in a new tab)</span></span
+          ></empty-tortilla-link
+        >
+        <!-- The version picker. src/versions.ts fills it: this build's version, then the
+             released ones. It is the last of the links, so it wraps with them and is never
+             hidden. Its list is the component's own (`native="false"`): a pick is made with
+             Enter or a click, where a native select would load a version at every arrow key. -->
+        <empty-tortilla-select
+          id="version"
+          class="version-host"
+          aria-label="Version"
+          outer-class="version"
+          native="false"
+          placement="bottom-end"
+        ></empty-tortilla-select>
+      </nav>
+      <empty-tortilla-toggle-group
+        id="theme"
+        class="theme-host"
+        type="single"
+        value="system"
+        aria-label="Theme"
+        outer-class="theme"
+      >
+        <empty-tortilla-toggle-group-item
+          value="system"
+          aria-label="System theme"
+          title="System theme"
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1.25" />
+            <path d="M5.5 13.75h5M8 11.25v2.5" />
+          </svg>
+        </empty-tortilla-toggle-group-item>
+        <empty-tortilla-toggle-group-item
+          value="light"
+          aria-label="Light theme"
+          title="Light theme"
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <circle cx="8" cy="8" r="2.75" />
+            <path
+              d="M8 1.5V3M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"
+            />
+          </svg>
+        </empty-tortilla-toggle-group-item>
+        <empty-tortilla-toggle-group-item value="dark" aria-label="Dark theme" title="Dark theme">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path d="M13.25 9.6A5.75 5.75 0 0 1 6.4 2.75a5.75 5.75 0 1 0 6.85 6.85Z" />
+          </svg>
+        </empty-tortilla-toggle-group-item>
+      </empty-tortilla-toggle-group>
+      <script>
+        // The stored choice is selected before the header paints, like the theme itself.
+        document
+          .getElementById('theme')
+          .setAttribute('value', document.documentElement.dataset.themeSetting);
+      </script>
+    </header>
+
+    <!-- The ready-made themes, announced under the header of both pages: an
+         empty-tortilla-alert on a band of the page. Dismissed, it stays away: src/themes-notice.ts
+         keeps the choice, and the inline script in <head> applies it before first paint. Not
+         announced (`live="off"`): it is part of the page as it loads, not news. -->
+    <aside class="themes-notice" aria-label="Ready-made themes">
+      <empty-tortilla-alert
+        live="off"
+        dismissible
+        dismiss-label="Dismiss the notice about themes"
+        outer-class="themes-alert"
+        close-button-class="themes-dismiss"
+      >
+        <span slot="description"
+          ><empty-tortilla-badge label="New" outer-class="version-badge"></empty-tortilla-badge>
+          Ready-made fillings: CSS themes for every component, each in light and dark, to use as
+          they are or as the start of your own.</span
+        >
+        <empty-tortilla-link
+          slot="actions"
+          external
+          href="https://css-themes.empty-tortilla.com/"
+          label="Browse the themes"
+          ><span slot="end-icon" class="external-mark"
+            ><empty-tortilla-icon icon="lucide:external-link" size="14"></empty-tortilla-icon
+            ><span class="visually-hidden"> (opens in a new tab)</span></span
+          ></empty-tortilla-link
+        >
+      </empty-tortilla-alert>
+    </aside>
+
+    <div class="showcase">
+      <aside class="catalogue" aria-label="Catalogue">
+        <empty-tortilla-collapsible
+          id="catalogue"
+          class="catalogue-details"
+          trigger-class="catalogue-trigger"
+          content-class="catalogue-body"
+        >
+          <span slot="trigger">All components</span>
+          <div class="catalogue-inner">
+            <empty-tortilla-text-field
+              id="filter"
+              class="filter"
+              type="search"
+              aria-label="Filter components"
+              placeholder="Filter"
+              autocomplete="off"
+            ></empty-tortilla-text-field>
+            <!-- A live region from the start (it says nothing until there is a filter): one
+                 inserted at the moment its text appears is often missed. -->
+            <empty-tortilla-badge
+              id="filter-status"
+              class="filter-status"
+              role="status"
+              label=""
+            ></empty-tortilla-badge>
+            <nav id="catalogue-nav" aria-label="Components"></nav>
+          </div>
+        </empty-tortilla-collapsible>
+      </aside>
+
+      <main id="element" class="element" tabindex="-1">
+        <p class="loading">Loading…</p>
+      </main>
+    </div>
+
+    <footer class="foot">
+      <span>MIT licensed.</span>
+      <empty-tortilla-link external href="https://css-themes.empty-tortilla.com/" label="Themes"
+        ><span slot="end-icon" class="external-mark"
+          ><empty-tortilla-icon icon="lucide:external-link" size="14"></empty-tortilla-icon
+          ><span class="visually-hidden"> (opens in a new tab)</span></span
+        ></empty-tortilla-link
+      >
+      <empty-tortilla-link external data-sb="" href="#" label="Storybook"
+        ><span slot="end-icon" class="external-mark"
+          ><empty-tortilla-icon icon="lucide:external-link" size="14"></empty-tortilla-icon
+          ><span class="visually-hidden"> (opens in a new tab)</span></span
+        ></empty-tortilla-link
+      >
+      <empty-tortilla-link
+        external
+        href="https://github.com/empty-tortilla/empty-tortilla"
+        label="Source on GitHub"
+        ><span slot="end-icon" class="external-mark"
+          ><empty-tortilla-icon icon="lucide:external-link" size="14"></empty-tortilla-icon
+          ><span class="visually-hidden"> (opens in a new tab)</span></span
+        ></empty-tortilla-link
+      >
+      <span class="made">
+        Made with <span class="heart" aria-hidden="true">♥</span>
+        <span class="visually-hidden">love&nbsp;</span>
+        from
+        <empty-tortilla-link href="https://eiilo.com" external outer-class="eiilo">
+          <!-- eiilo's wordmark, as on eiilo.com, its frame cropped to the drawing. -->
+          <svg
+            viewBox="233.35 434.86 518.95 134.24"
+            width="58"
+            height="15"
+            role="img"
+            aria-label="eiilo"
+            focusable="false"
+          >
+            <defs>
+              <linearGradient
+                id="eiilo-gradient"
+                x1="313.75"
+                y1="348.16"
+                x2="707.77"
+                y2="685.88"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset=".12" stop-color="#80e58b" />
+                <stop offset=".25" stop-color="#80e489" />
+                <stop offset=".3" stop-color="#80e482" />
+                <stop offset=".31" stop-color="#81e47e" />
+                <stop offset=".42" stop-color="#7fe388" />
+                <stop offset=".8" stop-color="#7ae0ad" />
+                <stop offset="1" stop-color="#78e0bb" />
+              </linearGradient>
+            </defs>
+            <path
+              fill="url(#eiilo-gradient)"
+              d="M366.19,512.12l.4-77.25h-133.24v133.24h133.24l-.4-40.98h-50v16h-33v-31h83ZM283.48,464.2l33.71-.09v17l-33.71-.26v-16.65ZM619.19,435.12l-.13,133.98h133.24l-.11-133.98h-133ZM702.12,521.14l-32.93-.02v-34l32.93.71v33.31ZM444.11,485.16v82.94h-60.86v-82.94h60.86ZM444.11,434.86v33.31h-60.86v-33.31h60.86ZM520.19,434.86v83.61h-60.86v-83.61h60.86ZM520.19,534.79v33.31h-60.86v-33.31h60.86ZM602.41,569.1h-66.62l.4-133.98h67l-.78,133.98Z"
+            /></svg
+          ><span slot="end-icon" class="external-mark"
+            ><empty-tortilla-icon icon="lucide:external-link" size="14"></empty-tortilla-icon
+            ><span class="visually-hidden"> (opens in a new tab)</span></span
+          ></empty-tortilla-link
+        >
+      </span>
+    </footer>
+
+    <script type="module" src="../src/showcase.ts"></script>
+  </body>
+</html>

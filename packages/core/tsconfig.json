@@ -1,0 +1,28 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "module": "esnext",
+    "allowSyntheticDefaultImports": true,
+    "allowJs": true,
+    "experimentalDecorators": true,
+    "moduleResolution": "bundler",
+    "target": "ES2021",
+    "lib": ["es2017", "dom", "ESNext.Disposable"],
+    "jsx": "react",
+    "jsxFactory": "h",
+    "jsxFragmentFactory": "Fragment",
+    "types": ["@stencil/vitest/globals"]
+  },
+  "include": ["src"],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/**/*.e2e.ts",
+    "src/**/*.spec.ts",
+    "src/**/*.stories.ts",
+    "src/__stubs__",
+    "src/test-setup.ts",
+    "src/e2e-utils.ts",
+    "src/e2e-fixtures.ts"
+  ]
+}

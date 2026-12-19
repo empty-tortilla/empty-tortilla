@@ -1,0 +1,23 @@
+{
+  "name": "@empty-tortilla/solid-smoke",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:smoke": "pnpm build && playwright test"
+  },
+  "dependencies": {
+    "@empty-tortilla/core": "workspace:*",
+    "@iconify-icons/mdi": "^2.0.0",
+    "solid-js": "^1.9.21"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4",
+    "vite-plugin-solid": "^2.11.9"
+  }
+}

@@ -1,0 +1,125 @@
+/* The demo theme — the one palette every styled story draws from.
+
+   The library ships no styles. These tokens are not part of it: they are the consumer's
+   side of the contract, written once so that 500 styled stories read as one design and
+   every one of them has a light and a dark rendering.
+
+   - `CSS — …` stories use the custom properties directly: `color: var(--demo-fg)`.
+   - `Tailwind — …` stories use the utilities `tailwind.css` maps onto them:
+     `bg-surface text-fg border-line`.
+
+   Each colour is a `light-dark()` pair, so the theme follows the page's `color-scheme`:
+   `light dark` tracks the operating system, and a theme switch only has to set
+   `color-scheme` on the root (the Storybook toolbar and the showcase site both do).
+
+   Every text token meets WCAG AA (4.5:1) on every neutral surface, every `on-*` token on
+   its fill, every `*-fg` on its `*-soft`; fills, the focus ring and `line-strong` (the
+   boundary of a form control) meet 3:1 against the surfaces (1.4.11). `pnpm audit:theme`
+   checks the pairs, and that no story paints a colour from outside this file.
+
+   Translucent and mixed colours stay themed when they mix tokens:
+   color-mix(in srgb, var(--demo-on-accent) 30%, transparent) is a divider on an accent fill,
+   color-mix(in srgb, var(--demo-warning-soft), var(--demo-fg) 6%) a hover on a tint. */
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces, back to front. */
+  --demo-bg: light-dark(#ffffff, #0f172a); /* the page */
+  --demo-surface: light-dark(#ffffff, #1e293b); /* cards, inputs, popups */
+  --demo-subtle: light-dark(#f8fafc, #172033); /* wells, table headers, code */
+  --demo-muted: light-dark(#f1f5f9, #334155); /* hover, tracks, chips, skeletons */
+  --demo-emphasis: light-dark(#e2e8f0, #475569); /* pressed, neutral selection */
+
+  /* Text. Any of the first three is readable on any surface above up to `muted`;
+     on `emphasis` use `fg` or `fg-muted`. `fg-disabled` is for disabled controls only. */
+  --demo-fg: light-dark(#0f172a, #f1f5f9);
+  --demo-fg-muted: light-dark(#475569, #cbd5e1);
+  --demo-fg-subtle: light-dark(#5f6c80, #a9b6c8);
+  --demo-fg-disabled: light-dark(#94a3b8, #64748b);
+
+  /* Borders: `line` separates, `line-strong` is the 3:1 edge of a control. */
+  --demo-line: light-dark(#e2e8f0, #334155);
+  --demo-line-strong: light-dark(#78889e, #7d8ca3);
+
+  /* Accent: a fill with its text, a text colour for neutral surfaces, a tint. */
+  --demo-accent: light-dark(#4f46e5, #818cf8);
+  --demo-accent-hover: light-dark(#4338ca, #a5b4fc);
+  --demo-on-accent: light-dark(#ffffff, #0f172a);
+  --demo-accent-fg: light-dark(#4338ca, #a5b4fc);
+  --demo-accent-soft: light-dark(#eef2ff, #2b2a6a);
+  --demo-ring: light-dark(#4f46e5, #818cf8);
+
+  /* Status colours, same four roles each. */
+  --demo-danger: light-dark(#dc2626, #f87171);
+  --demo-on-danger: light-dark(#ffffff, #0f172a);
+  --demo-danger-fg: light-dark(#b91c1c, #fca5a5);
+  --demo-danger-soft: light-dark(#fef2f2, #451a1d);
+
+  --demo-success: light-dark(#047857, #34d399);
+  --demo-on-success: light-dark(#ffffff, #0f172a);
+  --demo-success-fg: light-dark(#047857, #6ee7b7);
+  --demo-success-soft: light-dark(#ecfdf5, #0b3a2a);
+
+  --demo-warning: light-dark(#b45309, #fbbf24);
+  --demo-on-warning: light-dark(#ffffff, #0f172a);
+  --demo-warning-fg: light-dark(#92400e, #fcd34d);
+  --demo-warning-soft: light-dark(#fffbeb, #3d2c0a);
+
+  --demo-info: light-dark(#0369a1, #38bdf8);
+  --demo-on-info: light-dark(#ffffff, #0f172a);
+  --demo-info-fg: light-dark(#075985, #7dd3fc);
+  --demo-info-soft: light-dark(#f0f9ff, #0c3350);
+
+  /* Hover for the fills above, and for the inverse fill (`fg` used as a background). */
+  --demo-danger-hover: light-dark(#b91c1c, #fca5a5);
+  --demo-success-hover: light-dark(#065f46, #6ee7b7);
+  --demo-warning-hover: light-dark(#92400e, #fcd34d);
+  --demo-info-hover: light-dark(#075985, #7dd3fc);
+  --demo-fg-hover: light-dark(#334155, #cbd5e1);
+
+  /* Search hit / highlighter, behind `fg` text. */
+  --demo-highlight: light-dark(#fef08a, #854d0e);
+
+  /* Categories: chart series, tags by kind, avatars by person. Eight hues, each a fill that
+     meets 3:1 on bg, surface and subtle in both themes. Put text beside them, not on them —
+     or on a tint: color-mix(in srgb, var(--demo-cat-3) 18%, var(--demo-surface)). */
+  --demo-cat-1: light-dark(#4f46e5, #818cf8);
+  --demo-cat-2: light-dark(#0f766e, #2dd4bf);
+  --demo-cat-3: light-dark(#b45309, #fbbf24);
+  --demo-cat-4: light-dark(#be123c, #fb7185);
+  --demo-cat-5: light-dark(#0369a1, #38bdf8);
+  --demo-cat-6: light-dark(#7c3aed, #a78bfa);
+  --demo-cat-7: light-dark(#15803d, #4ade80);
+  --demo-cat-8: light-dark(#c2410c, #fb923c);
+
+  /* Over a photograph or video: the same in both themes on purpose, because the media is. */
+  --demo-on-media: light-dark(#ffffff, #ffffff);
+  --demo-scrim: light-dark(rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.55));
+
+  /* Behind a modal. */
+  --demo-overlay: light-dark(rgb(15 23 42 / 0.5), rgb(2 6 23 / 0.7));
+
+  /* Elevation: controls, popups, dialogs. */
+  --demo-shadow-sm: 0 1px 2px light-dark(rgb(15 23 42 / 0.08), rgb(0 0 0 / 0.4));
+  --demo-shadow:
+    0 4px 12px light-dark(rgb(15 23 42 / 0.1), rgb(0 0 0 / 0.45)),
+    0 1px 3px light-dark(rgb(15 23 42 / 0.08), rgb(0 0 0 / 0.4));
+  /* Elevation for a surface that rises from the bottom edge (a bottom sheet). */
+  --demo-shadow-up: 0 -8px 24px light-dark(rgb(15 23 42 / 0.12), rgb(0 0 0 / 0.5));
+  --demo-shadow-lg:
+    0 20px 40px light-dark(rgb(15 23 42 / 0.16), rgb(0 0 0 / 0.55)),
+    0 4px 12px light-dark(rgb(15 23 42 / 0.08), rgb(0 0 0 / 0.4));
+
+  /* Corners: small marks, controls, containers, dialogs. Pills use 9999px. */
+  --demo-radius-sm: 4px;
+  --demo-radius: 6px;
+  --demo-radius-lg: 8px;
+  --demo-radius-xl: 12px;
+}
+
+/* The page under every story, styled or not: a consumer's page has a background and a
+   text colour just as it has a body font. */
+body {
+  background: var(--demo-bg);
+  color: var(--demo-fg);
+}

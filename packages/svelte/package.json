@@ -1,0 +1,52 @@
+{
+  "name": "@empty-tortilla/svelte",
+  "version": "0.0.1",
+  "description": "empty-tortilla headless web components, registered for Svelte",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/empty-tortilla/empty-tortilla.git",
+    "directory": "packages/svelte"
+  },
+  "homepage": "https://github.com/empty-tortilla/empty-tortilla#readme",
+  "bugs": {
+    "url": "https://github.com/empty-tortilla/empty-tortilla/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": true,
+  "scripts": {
+    "build": "rm -rf dist && tsc",
+    "lint": "tsc --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "peerDependencies": {
+    "svelte": ">=4.0.0"
+  },
+  "dependencies": {
+    "@empty-tortilla/core": "workspace:*"
+  },
+  "devDependencies": {
+    "svelte": "^5.61.1",
+    "typescript": "^5.9.3"
+  }
+}

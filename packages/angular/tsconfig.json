@@ -1,0 +1,26 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "outDir": "dist/fesm2022",
+    "rootDir": "src",
+    "sourceMap": false,
+    "declarationMap": false
+  },
+  // Angular's partial compilation: the published files carry `ɵɵngDeclare*` declarations that
+  // the app's Angular compiler links, as ng-packagr libraries do. Kept as one module per
+  // component (no flat bundle), so an app's bundler can drop the wrappers it never imports.
+  // The output folder is `fesm2022`, as in the Angular package format: some Vite plugins
+  // (Analog's) only link the files under it.
+  "angularCompilerOptions": {
+    "compilationMode": "partial",
+    "strictInjectionParameters": true
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
+}

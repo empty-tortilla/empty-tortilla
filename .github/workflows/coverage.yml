@@ -1,0 +1,40 @@
+name: Coverage
+
+# The three-suite coverage figure — unit specs, chromium e2e and every Storybook play — merged
+# by scripts/coverage-merge.mjs with the 90% bar on every metric. The same `pnpm coverage` as
+# locally (about five minutes on a workstation, longer on a runner's two cores), on a schedule
+# and on demand rather than per push: a push already runs each suite in ci.yml, and a commit
+# runs the plays of the stories it changes (scripts/test-changed-stories.mjs).
+
+on:
+  schedule:
+    - cron: '0 5 * * 1' # Mondays 05:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  coverage:
+    name: Coverage (specs + e2e + plays)
+    # Not `ubuntu-latest`: `pnpm install` needs an Ubuntu the installed Playwright has a
+    # chromium build for (see the note in ci.yml).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @empty-tortilla/core exec playwright install --with-deps chromium
+      - run: pnpm coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-merged
+          path: coverage/merged
+          retention-days: 30

@@ -1,0 +1,337 @@
+name: CI
+
+# The repository's branch is `master`; `main` is accepted too, so a rename needs no change here.
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+    inputs:
+      update-screenshots:
+        description: Write new screenshot baselines (the Screenshots job uploads them)
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# pnpm comes from `packageManager` in package.json (pnpm/action-setup reads it, and refuses a
+# second version given here); pnpm 11 needs Node 22.13 or later.
+#
+# The runners are `ubuntu-24.04`, not `ubuntu-latest`: `pnpm install` downloads Playwright's
+# chromium (the root postinstall), and a Playwright release has browser builds only for the
+# Ubuntu versions it knows. On a newer runner the install itself fails, in every job. The other
+# workflows name the same runner for the same reason. To move to a newer Ubuntu, first move
+# Playwright to a release that supports it.
+#
+# Every job has a `timeout-minutes` a few times its normal run. A browser tab stuck in a loop
+# does not fail a test, it stops the run from ever ending, and the default limit is six hours.
+
+jobs:
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # turbo builds core first (`lint` depends on `^build`): the wrappers type-check against
+      # core's dist, which a fresh runner does not have.
+      - run: pnpm lint
+      # The specs, e2e files and stories (packages/core/tsconfig.test.json): their runners only
+      # strip types, so a typo'd property in a test would otherwise read `undefined` and pass.
+      - run: pnpm typecheck:tests
+
+  lint:
+    name: ESLint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint:eslint
+
+  format:
+    name: Prettier
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+
+  audits:
+    name: Audits (stories controls, component names, parts, i18n, composition, events, story theme, live regions, licences, forms, boolean props)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Every @Prop() has a Storybook control, is bound in every story and is seeded with the
+      # rendered value (docs/architecture.md, Storybook section); plus the three code audits.
+      - run: pnpm audit:stories
+      # Every component's outer element carries data-empty-tortilla-component-name, unique per component.
+      - run: pnpm audit:names
+      - run: pnpm audit:parts
+      - run: pnpm audit:i18n
+      - run: pnpm audit:composition
+      # Every event carries its component's name and no two components share one.
+      - run: pnpm audit:events
+      # Every colour a story paints comes from the demo theme, so it has a light and a dark answer.
+      - run: pnpm audit:theme
+      # Every live region's urgency (polite / assertive / off) is a prop the consumer can set.
+      - run: pnpm audit:live
+      # Every third-party dependency and every bundled icon set has an allowed licence.
+      - run: pnpm audit:licenses
+      # Every value control submits from its host and follows the value model (docs/form-controls.md).
+      - run: pnpm audit:forms
+      # Every boolean @Prop() is a bare, DOM-style name: no is/should/has prefix, platform spelling.
+      - run: pnpm audit:props
+
+  test:
+    name: Unit Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @empty-tortilla/core build
+      # The specs only (mock-doc, no browser). The root `pnpm test` also runs the Storybook
+      # plays, which need a browser: they are the Storybook Tests job below.
+      - run: pnpm --filter @empty-tortilla/core test
+
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      # The core build regenerates the wrappers' sources; a changed or new file means a
+      # component changed without its wrappers being committed.
+      - name: Check framework wrappers are in sync
+        run: |
+          git status --porcelain packages/react/src packages/vue/src packages/angular/src packages/svelte/src
+          test -z "$(git status --porcelain packages/react/src packages/vue/src packages/angular/src packages/svelte/src)"
+
+  packages:
+    name: Packages as installed (pack, npm install, Node import, SSR, types)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:packages
+      # Packs the five packages, installs the tarballs into an empty folder with plain npm and
+      # checks they import in Node, render on the server and resolve their types.
+      - run: pnpm test:packages
+
+  test-e2e:
+    # One job per engine, side by side: the suite is 2,700 tests per desktop engine, and a
+    # runner's two workers take them one engine at a time.
+    name: E2E Tests (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: chromium
+            browsers: chromium
+            projects: --project=chromium
+          - name: firefox
+            browsers: firefox
+            projects: --project=firefox
+          # webkit is not in the local `test:e2e` script: Playwright builds it for Ubuntu, and
+          # another distribution lacks four of its libraries (`pnpm test:e2e:webkit` fetches
+          # them there). The runners are Ubuntu and `--with-deps` below installs what webkit
+          # needs, so CI runs the three engines directly rather than through that script.
+          - name: webkit
+            browsers: webkit
+            projects: --project=webkit
+          # The `@mobile` suites and the reflow test on a Pixel 7 and an iPhone 14 (touch,
+          # isMobile, phone viewport). Screenshots are skipped there (desktop baselines).
+          - name: mobile
+            browsers: chromium webkit
+            projects: --project=mobile-chrome --project=mobile-safari
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browsers }}
+      - run: pnpm --filter @empty-tortilla/core build
+      # Screenshots are compared in the Screenshots job below, in a fixed image: the committed
+      # baselines come from one machine, and a runner's fonts and rendering differ from it.
+      - run: pnpm --filter @empty-tortilla/core exec playwright test ${{ matrix.projects }} --ignore-snapshots
+      - uses: actions/upload-artifact@v4
+        # Always: a run that passed may still have flaky tests (passed on their retry), and the
+        # html report lists them with the first attempt's trace.
+        if: always()
+        with:
+          name: playwright-results-${{ matrix.name }}
+          path: |
+            packages/core/playwright-report/
+            packages/core/test-results/
+          retention-days: 7
+
+  screenshots:
+    # The screenshot assertions, in Playwright's own image so every run renders alike. All three
+    # baseline sets in packages/core/__screenshots__ come from this image (regenerated together
+    # 2026-11-28 by `pnpm test:screenshots:update`, which runs it locally), so this job is the one
+    # that compares them: the e2e jobs above run on the bare runner and skip screenshots
+    # (`ignoreSnapshots` in playwright.config.ts unless E2E_IMAGE is set). New or changed
+    # baselines: `pnpm test:screenshots:update`, or run this workflow by hand with "update
+    # screenshots" and copy the `screenshots` artifact into packages/core/__screenshots__.
+    name: Screenshots (${{ matrix.project }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      # Turns screenshot comparison on (playwright.config.ts): this is the image they match.
+      E2E_IMAGE: '1'
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
+      # The runner's user: Firefox refuses to start as root with another user's HOME.
+      options: --user 1001
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      # The image has the browsers already, so the root postinstall finds them installed.
+      - run: pnpm install --frozen-lockfile
+      # The image above is named by hand: it must be the installed Playwright's, which is also
+      # the one `pnpm test:screenshots` runs locally.
+      - run: node scripts/e2e-image.mjs --check
+      - run: pnpm --filter @empty-tortilla/core build
+      - run: >-
+          pnpm --filter @empty-tortilla/core exec playwright test --project=${{ matrix.project }}
+          ${{ inputs.update-screenshots && '--update-snapshots=all' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-${{ matrix.project }}
+          path: |
+            packages/core/__screenshots__/
+            packages/core/test-results/
+          retention-days: 7
+
+  size:
+    name: Bundle Size
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # The comment step writes to the pull request. A Dependabot pull request's token is read-only
+    # unless the job asks for more; a fork's stays read-only whatever is asked here, and the
+    # action then logs that it could not comment and goes on.
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The budgets cover the wrappers too (packages/core/.size-limit.mjs), so build them all.
+      - run: pnpm build:packages
+      - name: Check bundle size
+        run: pnpm --filter @empty-tortilla/core size
+      - name: Comment size diff on PR
+        if: github.event_name == 'pull_request'
+        # A full version, not `v1`: that tag stayed on v1.6.1, which knows no `package_manager`
+        # and runs `npm install` in this pnpm workspace.
+        uses: andresz1/size-limit-action@v1.8.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          package_manager: pnpm
+          # This branch is installed and built by the steps above. The action then checks out
+          # the base branch and runs `pnpm install`, `pnpm run <build_script>` and `script`
+          # there, from the repository root, to have the sizes to compare with.
+          skip_step: build
+          build_script: build:packages
+          script: pnpm --filter @empty-tortilla/core exec size-limit --json
+
+  test-smoke:
+    name: Framework Smoke Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium --with-deps
+      # turbo builds core and the wrappers first (`test:smoke` depends on `^build`); each app
+      # resolves its wrapper through the package's exports, so it runs the built dist.
+      - run: pnpm test:smoke
+
+  test-storybook:
+    name: Storybook Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium --with-deps
+      # Every story's play, through the Storybook Vitest project in headless chromium
+      # (apps/storybook/vitest.config.ts). The script builds core first; the runner serves the
+      # stories itself, so there is no Storybook to build or serve here. That the static
+      # Storybook builds is the Build job's business (`pnpm build`).
+      - run: pnpm --filter @empty-tortilla/storybook test

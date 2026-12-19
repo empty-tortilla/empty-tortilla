@@ -1,0 +1,144 @@
+/* Tailwind, with its reset kept out of every story that is not a Tailwind one. preview.ts
+   injects this sheet and wraps each Tailwind story (`Tailwind — …`, or
+   `parameters: { tailwind: true }`) in `[data-tailwind-story]`. Every other story renders on
+   the browser's own defaults, on its canvas and on a docs page alike, where stories of both
+   kinds share one document.
+
+   This is `@import 'tailwindcss'` taken apart. The theme and the utilities stay page-wide: a
+   utility only applies where a story writes its class, and `pnpm audit:theme` keeps the
+   classes out of the other stories. Preflight, the reset, would reach every element, so it
+   goes in twice, each time only where it belongs: on a docs page's own text and controls,
+   which were designed on it, down to the edge of each story on the page; and inside each
+   Tailwind story. Neither copy adds specificity, so every reset rule weighs what it did when
+   it was global, and the docs pages and the Tailwind stories render exactly as before. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@source "../../../packages/core/src/components";
+
+@layer base {
+  /* A docs page: preflight's `html` rule on the docs root, since a scoped copy cannot reach
+     its own root (the base font preview.ts sets on the same element still wins), and the
+     rest of the reset below it, as far as `.sb-story`, the box each story renders in.
+     `@scope` is in every engine since Firefox 146; a browser without it drops the block, and
+     the docs text there goes without the reset. The stories do not depend on it. */
+  :where(#storybook-docs) {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    font-family: --theme(
+      --default-font-family,
+      ui-sans-serif,
+      system-ui,
+      sans-serif,
+      'Apple Color Emoji',
+      'Segoe UI Emoji',
+      'Segoe UI Symbol',
+      'Noto Color Emoji'
+    );
+    font-feature-settings: --theme(--default-font-feature-settings, normal);
+    font-variation-settings: --theme(--default-font-variation-settings, normal);
+    -webkit-tap-highlight-color: transparent;
+  }
+  @scope (#storybook-docs) to (.sb-story) {
+    @import 'tailwindcss/preflight.css';
+  }
+  /* At a story's edge, what the docs root passes down stops: the story starts from the
+     browser's defaults, as on its own canvas. */
+  :where(.sb-story) {
+    line-height: initial;
+    -webkit-text-size-adjust: initial;
+    tab-size: initial;
+    font-feature-settings: initial;
+    font-variation-settings: initial;
+    -webkit-tap-highlight-color: initial;
+  }
+
+  /* A Tailwind story, wherever it is mounted (canvas, docs page, test runner): the inherited
+     part of the `html` rule on the wrapper, and the whole reset nested under it. Its font is
+     the base font, as it always was. `:where()` and nesting, not `@scope`, so the stories
+     get it in any browser with CSS nesting. */
+  :where([data-tailwind-story]) {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    -webkit-tap-highlight-color: transparent;
+
+    @import 'tailwindcss/preflight.css';
+  }
+}
+
+/* `dark:` follows the theme switch (the `dark` class the toolbar puts on the root), not the
+   operating system alone. Stories rarely need it — the utilities below already flip — but
+   a one-off decorative colour from the stock palette does. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The demo theme (story-theme.css) as Tailwind utilities: `bg-surface`, `text-fg-muted`,
+   `border-line-strong`, `outline-ring`, `bg-danger-soft`, `shadow-md`, … `inline` keeps
+   them as live references, so they change with the theme. */
+@theme inline {
+  --color-canvas: var(--demo-bg);
+  --color-surface: var(--demo-surface);
+  --color-subtle: var(--demo-subtle);
+  --color-muted: var(--demo-muted);
+  --color-emphasis: var(--demo-emphasis);
+
+  --color-fg: var(--demo-fg);
+  --color-fg-muted: var(--demo-fg-muted);
+  --color-fg-subtle: var(--demo-fg-subtle);
+  --color-fg-disabled: var(--demo-fg-disabled);
+
+  --color-line: var(--demo-line);
+  --color-line-strong: var(--demo-line-strong);
+
+  --color-accent: var(--demo-accent);
+  --color-accent-hover: var(--demo-accent-hover);
+  --color-on-accent: var(--demo-on-accent);
+  --color-accent-fg: var(--demo-accent-fg);
+  --color-accent-soft: var(--demo-accent-soft);
+  --color-ring: var(--demo-ring);
+
+  --color-danger: var(--demo-danger);
+  --color-on-danger: var(--demo-on-danger);
+  --color-danger-fg: var(--demo-danger-fg);
+  --color-danger-soft: var(--demo-danger-soft);
+
+  --color-success: var(--demo-success);
+  --color-on-success: var(--demo-on-success);
+  --color-success-fg: var(--demo-success-fg);
+  --color-success-soft: var(--demo-success-soft);
+
+  --color-warning: var(--demo-warning);
+  --color-on-warning: var(--demo-on-warning);
+  --color-warning-fg: var(--demo-warning-fg);
+  --color-warning-soft: var(--demo-warning-soft);
+
+  --color-info: var(--demo-info);
+  --color-on-info: var(--demo-on-info);
+  --color-info-fg: var(--demo-info-fg);
+  --color-info-soft: var(--demo-info-soft);
+
+  --color-overlay: var(--demo-overlay);
+
+  --color-danger-hover: var(--demo-danger-hover);
+  --color-success-hover: var(--demo-success-hover);
+  --color-warning-hover: var(--demo-warning-hover);
+  --color-info-hover: var(--demo-info-hover);
+  --color-fg-hover: var(--demo-fg-hover);
+  --color-highlight: var(--demo-highlight);
+  --color-cat-1: var(--demo-cat-1);
+  --color-cat-2: var(--demo-cat-2);
+  --color-cat-3: var(--demo-cat-3);
+  --color-cat-4: var(--demo-cat-4);
+  --color-cat-5: var(--demo-cat-5);
+  --color-cat-6: var(--demo-cat-6);
+  --color-cat-7: var(--demo-cat-7);
+  --color-cat-8: var(--demo-cat-8);
+  --color-on-media: var(--demo-on-media);
+  --color-scrim: var(--demo-scrim);
+
+  --shadow-sm: var(--demo-shadow-sm);
+  --shadow-md: var(--demo-shadow);
+  --shadow-lg: var(--demo-shadow-lg);
+  --shadow-up: var(--demo-shadow-up);
+}
