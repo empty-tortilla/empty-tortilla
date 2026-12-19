@@ -1,0 +1,120 @@
+{
+  "name": "@empty-tortilla/core",
+  "version": "0.0.1",
+  "description": "empty-tortilla headless web components",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/empty-tortilla/empty-tortilla.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/empty-tortilla/empty-tortilla#readme",
+  "bugs": {
+    "url": "https://github.com/empty-tortilla/empty-tortilla/issues"
+  },
+  "main": "dist/index.cjs.js",
+  "module": "dist/index.js",
+  "types": "dist/types/index.d.ts",
+  "unpkg": "dist/empty-tortilla/empty-tortilla.esm.js",
+  "collection": "dist/collection/collection-manifest.json",
+  "collection:main": "dist/collection/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs.js"
+    },
+    "./custom-elements": {
+      "types": "./dist/components/index.d.ts",
+      "import": "./dist/components/index.js"
+    },
+    "./loader": {
+      "types": "./dist/loader/index.d.ts",
+      "import": "./dist/loader/index.js",
+      "require": "./dist/loader/index.cjs.js"
+    },
+    "./components": {
+      "types": "./dist/components/index.d.ts",
+      "import": "./dist/components/index.js"
+    },
+    "./components/*.js": {
+      "types": "./dist/components/*.d.ts",
+      "import": "./dist/components/*.js"
+    },
+    "./dist/components/*.js": {
+      "types": "./dist/components/*.d.ts",
+      "import": "./dist/components/*.js"
+    },
+    "./prehydrate.css": "./dist/prehydrate.css",
+    "./icons": {
+      "types": "./dist/types/icons/index.d.ts",
+      "import": "./dist/collection/icons/index.js"
+    },
+    "./docs.json": "./dist/docs.json",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "files": [
+    "dist",
+    "!dist/collection/story-utils.*",
+    "!dist/collection/e2e-keys.*",
+    "!dist/collection/e2e-frames.*",
+    "!dist/collection/test-utils",
+    "!dist/types/story-utils.d.ts",
+    "!dist/types/e2e-keys.d.ts",
+    "!dist/types/e2e-frames.d.ts",
+    "!dist/types/test-utils",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "dist/components/*.js",
+    "dist/empty-tortilla/*.js",
+    "dist/esm/*.js",
+    "dist/cjs/*.js",
+    "dist/prehydrate.css"
+  ],
+  "scripts": {
+    "build": "stencil build && node ../../scripts/generate-svelte.mjs && prettier --write ../svelte/src",
+    "build:coverage": "COVERAGE=1 stencil build",
+    "build:watch": "stencil build --watch",
+    "dev": "stencil build --watch",
+    "test": "stencil-test",
+    "test:coverage": "vitest run --coverage --coverage.reporter=json --coverage.reporter=text-summary",
+    "test:e2e": "pnpm build && playwright test --project=chromium --project=firefox",
+    "test:e2e:mobile": "pnpm build && playwright test --project=mobile-chrome",
+    "test:e2e:coverage": "rm -rf coverage/e2e && COVERAGE=1 playwright test --project=chromium",
+    "generate": "stencil generate",
+    "lint": "tsc --noEmit",
+    "typecheck:tests": "tsc -p tsconfig.test.json --noEmit",
+    "size": "size-limit",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.7.6"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.1",
+    "@playwright/test": "^1.58.2",
+    "@size-limit/preset-small-lib": "^11.0.0",
+    "@stencil/angular-output-target": "^1.3.0",
+    "@stencil/core": "^4.43.3",
+    "@stencil/react-output-target": "^1.4.2",
+    "@stencil/vitest": "^1.8.3",
+    "@stencil/vue-output-target": "^0.13.1",
+    "@types/node": "^22.20.5",
+    "@vitest/coverage-v8": "4.1.12",
+    "axe-core": "^4.11.3",
+    "http-server": "^14.1.1",
+    "jest": "^30.5.2",
+    "jest-config": "^30.5.2",
+    "jest-environment-node": "^30.5.2",
+    "jest-runner": "^30.5.2",
+    "jsdom": "^26.1.0",
+    "size-limit": "^11.0.0",
+    "vitest": "^4.1.12"
+  }
+}

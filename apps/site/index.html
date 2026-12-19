@@ -1,0 +1,1225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>empty-tortilla · Headless web components</title>
+    <meta
+      name="description"
+      content="Headless web components. Behaviour, keyboard handling and ARIA included; the CSS is yours. Accessibility is a work in progress."
+    />
+    <link rel="canonical" href="%SITE_URL%" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="empty-tortilla" />
+    <meta property="og:url" content="%SITE_URL%" />
+    <meta property="og:title" content="empty-tortilla · Headless web components" />
+    <meta
+      property="og:description"
+      content="Headless web components. Behaviour, keyboard handling and ARIA included; the CSS is yours. Accessibility is a work in progress."
+    />
+    <meta property="og:image" content="%SITE_URL%og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="empty-tortilla: Components with nothing inside. npm install @empty-tortilla/core"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "%SITE_URL%#website",
+            "name": "empty-tortilla",
+            "url": "%SITE_URL%",
+            "description": "Headless web components. Behaviour, keyboard handling and ARIA included; the CSS is yours. Accessibility is a work in progress.",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "empty-tortilla",
+            "description": "Headless web components that ship behaviour, keyboard handling and ARIA, and no CSS. Accessibility is a work in progress. Typed wrappers for React, Vue, Angular and Svelte.",
+            "url": "%SITE_URL%",
+            "codeRepository": "https://github.com/empty-tortilla/empty-tortilla",
+            "license": "https://spdx.org/licenses/MIT.html",
+            "programmingLanguage": ["TypeScript", "JavaScript"]
+          }
+        ]
+      }
+    </script>
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // The Theme setting, applied before first paint so a stored choice never flashes the
+      // other theme. src/page.ts reads the same key and takes over once the page is up.
+      (function () {
+        var setting = null;
+        try {
+          setting = localStorage.getItem('empty-tortilla-theme');
+        } catch (e) {
+          // Storage is blocked: follow the system.
+        }
+        if (setting !== 'light' && setting !== 'dark') setting = 'system';
+        // Without light-dark() the stylesheets only have the light page (see site.css).
+        if (!CSS.supports('color', 'light-dark(#000, #fff)')) setting = 'light';
+        var dark =
+          setting === 'dark' ||
+          (setting === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        var root = document.documentElement;
+        root.style.colorScheme = setting === 'system' ? 'light dark' : setting;
+        root.dataset.theme = dark ? 'dark' : 'light';
+        root.dataset.themeSetting = setting;
+      })();
+    </script>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <!-- Stylesheets are linked here, not imported from the page script: a link in <head> blocks
+         the first paint until it has loaded, in development too, so the page never shows
+         unstyled. (The dev server injects script-imported CSS after the page has painted.) -->
+    <link rel="stylesheet" href="./src/prehydrate.css" />
+    <link rel="stylesheet" href="./src/site.css" />
+    <link rel="stylesheet" href="./src/filling.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <empty-tortilla-skip-nav
+      target="#content"
+      hide-until-focus="false"
+      link-class="skip"
+    ></empty-tortilla-skip-nav>
+    <header class="top">
+      <empty-tortilla-link class="brand" href="#" outer-class="wordmark">
+        <!-- The mark from logos/mark.svg, inline so it takes the page's colours. -->
+        <svg viewBox="4 4 56 56" width="24" height="24" aria-hidden="true">
+          <path d="M55.65 40.1A25 25 0 1 1 23.9 8.35L24.94 12.22A23 23 0 0 0 51.78 39.06Z" />
+          <path class="fold" d="M23.9 8.35A25 25 0 0 0 55.65 40.1Z" />
+        </svg>
+        empty-tortilla
+      </empty-tortilla-link>
+      <nav aria-label="Site">
+        <empty-tortilla-link href="#idea" label="The idea"></empty-tortilla-link>
+        <empty-tortilla-link href="#reuse" label="Reuse"></empty-tortilla-link>
+        <empty-tortilla-link href="./components/" label="Components"></empty-tortilla-link>
+        <empty-tortilla-link external data-sb="" href="#" label="Storybook"
+          ><span slot="end-icon" class="external-mark"
+            ><empty-tortilla-icon icon="lucide:external-link" size="14"></empty-tortilla-icon
+            ><span class="visually-hidden"> (opens in a new tab)</span></span
+          ></empty-tortilla-link
+        >
+        <empty-tortilla-link
+          external
+          href="https://github.com/empty-tortilla/empty-tortilla"
+          label="GitHub"
+          ><span slot="end-icon" class="external-mark"
+            ><empty-tortilla-icon icon="lucide:external-link" size="14"></empty-tortilla-icon
+            ><span class="visually-hidden"> (opens in a new tab)</span></span
+          ></empty-tortilla-link
+        >
+        <!-- The version picker. src/versions.ts fills it: this build's version, then the
+             released ones. It is the last of the links, so it wraps with them and is never
+             hidden. Its list is the component's own (`native="false"`): a pick is made with
+             Enter or a click, where a native select would load a version at every arrow key. -->
+        <empty-tortilla-select
+          id="version"
+          class="version-host"
+          aria-label="Version"
+          outer-class="version"
+          native="false"
+          placement="bottom-end"
+        ></empty-tortilla-select>
+      </nav>
+      <empty-tortilla-toggle-group
+        id="theme"
+        class="theme-host"
+        type="single"
+        value="system"
+        aria-label="Theme"
+        outer-class="theme"
+      >
+        <empty-tortilla-toggle-group-item
+          value="system"
+          aria-label="System theme"
+          title="System theme"
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1.25" />
+            <path d="M5.5 13.75h5M8 11.25v2.5" />
+          </svg>
+        </empty-tortilla-toggle-group-item>
+        <empty-tortilla-toggle-group-item
+          value="light"
+          aria-label="Light theme"
+          title="Light theme"
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <circle cx="8" cy="8" r="2.75" />
+            <path
+              d="M8 1.5V3M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"
+            />
+          </svg>
+        </empty-tortilla-toggle-group-item>
+        <empty-tortilla-toggle-group-item value="dark" aria-label="Dark theme" title="Dark theme">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path d="M13.25 9.6A5.75 5.75 0 0 1 6.4 2.75a5.75 5.75 0 1 0 6.85 6.85Z" />
+          </svg>
+        </empty-tortilla-toggle-group-item>
+      </empty-tortilla-toggle-group>
+      <script>
+        // The stored choice is selected before the header paints, like the theme itself.
+        document
+          .getElementById('theme')
+          .setAttribute('value', document.documentElement.dataset.themeSetting);
+      </script>
+    </header>
+
+    <main id="content" tabindex="-1">
+      <section class="hero">
+        <h1>Components with nothing inside</h1>
+        <p class="lede">
+          Web components that ship behaviour, keyboard handling and ARIA, and not one line of CSS.
+          Works in any framework. The filling is yours.
+        </p>
+        <div class="hero-actions">
+          <empty-tortilla-code-block
+            class="install"
+            language="sh"
+            label="Install command"
+            code="npm install @empty-tortilla/core"
+          >
+            <empty-tortilla-copy-button
+              slot="actions"
+              value="npm install @empty-tortilla/core"
+              label="Copy"
+              copied-label="Copied"
+              aria-label="Copy the install command"
+              outer-class="copy"
+              ><span slot="start-icon" class="copy-icon" aria-hidden="true"
+                ><empty-tortilla-icon icon="lucide:copy" size="14"></empty-tortilla-icon></span
+            ></empty-tortilla-copy-button>
+          </empty-tortilla-code-block>
+          <empty-tortilla-link external data-sb="" href="#" outer-class="cta" label="Open Storybook"
+            ><span slot="end-icon" class="external-mark"
+              ><empty-tortilla-icon icon="lucide:external-link" size="14"></empty-tortilla-icon
+              ><span class="visually-hidden"> (opens in a new tab)</span></span
+            ></empty-tortilla-link
+          >
+        </div>
+      </section>
+
+      <section class="demo" data-mode="styled" aria-labelledby="demo-title">
+        <div class="demo-bar">
+          <h2 id="demo-title">Fourteen components, one stylesheet</h2>
+          <p class="demo-hint">
+            The settings panel below is styled by the file on the right, and nothing else. Switch to
+            Unstyled to see exactly what the library ships.
+          </p>
+          <empty-tortilla-toggle-group
+            id="filling-mode"
+            type="single"
+            value="styled"
+            aria-label="Demo styling"
+            outer-class="mode-switch"
+          >
+            <empty-tortilla-toggle-group-item
+              value="styled"
+              label="Styled"
+            ></empty-tortilla-toggle-group-item>
+            <empty-tortilla-toggle-group-item
+              value="unstyled"
+              label="Unstyled"
+            ></empty-tortilla-toggle-group-item>
+          </empty-tortilla-toggle-group>
+        </div>
+
+        <div class="demo-grid">
+          <div class="stage-column">
+            <p class="stage-label">
+              <empty-tortilla-badge
+                data-when="styled"
+                label="With filling.css"
+                outer-class="chip chip-on"
+              ></empty-tortilla-badge>
+              <empty-tortilla-badge
+                data-when="unstyled"
+                label="As shipped: no CSS, browser defaults only"
+                outer-class="chip chip-off"
+              ></empty-tortilla-badge>
+            </p>
+            <div id="demo-root" class="filling stage">
+              <empty-tortilla-tabs default-value="account">
+                <button slot="tabs" data-tab-id="account">Account</button>
+                <button slot="tabs" data-tab-id="notifications">Notifications</button>
+                <button slot="tabs" data-tab-id="danger">Danger zone</button>
+
+                <empty-tortilla-tab-panel tab-id="account" outer-class="panel">
+                  <div class="row profile">
+                    <empty-tortilla-avatar name="Ada Lovelace"></empty-tortilla-avatar>
+                    <empty-tortilla-text-field
+                      class="grow"
+                      label="Display name"
+                      value="Ada Lovelace"
+                      helper-text="Shown on your profile and in mentions."
+                    ></empty-tortilla-text-field>
+                  </div>
+                  <empty-tortilla-select label="Language" value="en">
+                    <option value="en">English</option>
+                    <option value="fr" lang="fr">Français</option>
+                    <option value="es" lang="es">Español</option>
+                    <option value="ar" lang="ar">العربية</option>
+                  </empty-tortilla-select>
+                  <empty-tortilla-switch label="Two-factor sign-in" checked></empty-tortilla-switch>
+                  <div class="row">
+                    <empty-tortilla-button label="Save changes"></empty-tortilla-button>
+                    <empty-tortilla-tooltip placement="right">
+                      <empty-tortilla-button
+                        slot="trigger"
+                        label="What's saved?"
+                        outer-class="quiet"
+                      ></empty-tortilla-button>
+                      Name, language and sign-in settings.
+                    </empty-tortilla-tooltip>
+                  </div>
+                </empty-tortilla-tab-panel>
+
+                <empty-tortilla-tab-panel tab-id="notifications" outer-class="panel">
+                  <empty-tortilla-checkbox
+                    label="Email me when someone mentions me"
+                    checked
+                  ></empty-tortilla-checkbox>
+                  <div class="field">
+                    <span class="field-label" id="digest-label">Digest</span>
+                    <empty-tortilla-toggle-group
+                      type="single"
+                      default-value="weekly"
+                      aria-labelledby="digest-label"
+                    >
+                      <empty-tortilla-toggle-group-item
+                        value="daily"
+                        label="Daily"
+                      ></empty-tortilla-toggle-group-item>
+                      <empty-tortilla-toggle-group-item
+                        value="weekly"
+                        label="Weekly"
+                      ></empty-tortilla-toggle-group-item>
+                      <empty-tortilla-toggle-group-item
+                        value="never"
+                        label="Never"
+                      ></empty-tortilla-toggle-group-item>
+                    </empty-tortilla-toggle-group>
+                  </div>
+                  <empty-tortilla-slider
+                    label="Quiet hours"
+                    min="0"
+                    max="12"
+                    value="8"
+                    show-output
+                  ></empty-tortilla-slider>
+                  <div class="row">
+                    <empty-tortilla-progress
+                      class="grow"
+                      label="Storage"
+                      value="62"
+                    ></empty-tortilla-progress>
+                    <empty-tortilla-badge label="62% used"></empty-tortilla-badge>
+                  </div>
+                </empty-tortilla-tab-panel>
+
+                <empty-tortilla-tab-panel tab-id="danger" outer-class="panel">
+                  <empty-tortilla-accordion default-value="transfer">
+                    <empty-tortilla-accordion-item value="transfer">
+                      <span slot="trigger">Transfer ownership</span>
+                      <svg
+                        slot="trigger-icon"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M3 6l5 5 5-5"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                        />
+                      </svg>
+                      <span slot="content"
+                        >Pick another member as owner. You keep admin access until they
+                        accept.</span
+                      >
+                    </empty-tortilla-accordion-item>
+                    <empty-tortilla-accordion-item value="delete">
+                      <span slot="trigger">Delete workspace</span>
+                      <svg
+                        slot="trigger-icon"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M3 6l5 5 5-5"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                        />
+                      </svg>
+                      <span slot="content">
+                        Removes every project, member and file. There is no undo.
+                        <empty-tortilla-dialog
+                          id="delete-dialog"
+                          heading="Delete this workspace?"
+                          description="All projects and files will be removed for every member."
+                        >
+                          <empty-tortilla-button
+                            slot="trigger"
+                            label="Delete workspace"
+                            outer-class="quiet danger"
+                          ></empty-tortilla-button>
+                          <div slot="footer">
+                            <empty-tortilla-button
+                              id="delete-cancel"
+                              label="Keep workspace"
+                              outer-class="quiet"
+                            ></empty-tortilla-button>
+                            <empty-tortilla-button
+                              id="delete-confirm"
+                              label="Delete"
+                              outer-class="danger"
+                            ></empty-tortilla-button>
+                          </div>
+                        </empty-tortilla-dialog>
+                      </span>
+                    </empty-tortilla-accordion-item>
+                  </empty-tortilla-accordion>
+                </empty-tortilla-tab-panel>
+              </empty-tortilla-tabs>
+            </div>
+          </div>
+
+          <figure class="source">
+            <figcaption>
+              <span class="source-name">
+                filling.css
+                <empty-tortilla-badge
+                  data-when="styled"
+                  label="Applied"
+                  outer-class="chip chip-on"
+                ></empty-tortilla-badge>
+                <empty-tortilla-badge
+                  data-when="unstyled"
+                  label="Not applied"
+                  outer-class="chip chip-off"
+                ></empty-tortilla-badge>
+              </span>
+              <span id="css-lines"></span>
+            </figcaption>
+            <empty-tortilla-code-block class="source-code" language="css" label="filling.css">
+              <!-- Filled by src/main.ts: the file itself, highlighted, one numbered line each. -->
+              <span id="css-source"></span>
+              <empty-tortilla-copy-button
+                id="css-copy"
+                slot="actions"
+                label="Copy"
+                copied-label="Copied"
+                error-label="Copy failed. Select the text and copy it instead."
+                aria-label="Copy filling.css"
+                outer-class="copy"
+                ><span slot="start-icon" class="copy-icon" aria-hidden="true"
+                  ><empty-tortilla-icon icon="lucide:copy" size="14"></empty-tortilla-icon></span
+              ></empty-tortilla-copy-button>
+            </empty-tortilla-code-block>
+          </figure>
+        </div>
+      </section>
+
+      <section id="idea" class="prose idea">
+        <h2>The idea</h2>
+        <p>
+          A component library usually makes two decisions for you: how a thing behaves and how it
+          looks. Getting the first one right is hard. A menu that opens on the down arrow, traps
+          focus, closes on Escape and returns focus to its trigger is a week of reading specs. The
+          second decision is the one every team wants to make itself, and the one most libraries
+          make hardest to change.
+        </p>
+
+        <!-- The name, drawn: the library is the tortilla, your CSS is the filling. -->
+        <figure class="tacos">
+          <empty-tortilla-card class="taco">
+            <svg viewBox="0 0 240 150" aria-hidden="true">
+              <path
+                class="taco-room"
+                d="M38 52C44 30 58 36 66 26 74 16 86 30 96 22 106 14 118 28 130 20 142 12 154 28 166 22 178 16 190 32 202 52"
+              />
+              <g class="taco-shell">
+                <path d="M30 50A90 90 0 0 0 210 50Z" />
+                <circle cx="88" cy="88" r="3.5" />
+                <circle cx="132" cy="110" r="2.5" />
+                <circle cx="156" cy="78" r="3" />
+                <circle cx="104" cy="124" r="2" />
+                <circle cx="66" cy="70" r="2" />
+                <circle cx="176" cy="62" r="2.5" />
+                <circle cx="122" cy="72" r="1.75" />
+              </g>
+            </svg>
+            <p class="taco-caption">
+              <strong>What the library ships</strong>
+              How it behaves: keyboard, focus, ARIA, forms. Tested, and empty.
+            </p>
+          </empty-tortilla-card>
+          <span class="taco-plus" aria-hidden="true">+</span>
+          <empty-tortilla-card class="taco">
+            <svg viewBox="0 0 240 150" aria-hidden="true">
+              <path
+                class="taco-greens"
+                d="M34 54C40 30 56 36 62 26 70 14 84 30 94 20 104 10 116 28 128 18 140 8 152 26 162 20 174 12 188 32 206 54Z"
+              />
+              <circle class="taco-chili" cx="72" cy="34" r="10" />
+              <circle class="taco-chili" cx="120" cy="28" r="11" />
+              <circle class="taco-chili" cx="164" cy="34" r="9" />
+              <path class="taco-cream" d="M54 36C68 24 82 38 98 28S126 34 142 26 170 32 186 40" />
+              <g class="taco-shell">
+                <path d="M30 50A90 90 0 0 0 210 50Z" />
+                <circle cx="88" cy="88" r="3.5" />
+                <circle cx="132" cy="110" r="2.5" />
+                <circle cx="156" cy="78" r="3" />
+                <circle cx="104" cy="124" r="2" />
+                <circle cx="66" cy="70" r="2" />
+                <circle cx="176" cy="62" r="2.5" />
+                <circle cx="122" cy="72" r="1.75" />
+              </g>
+            </svg>
+            <p class="taco-caption">
+              <strong>What you add</strong>
+              How it looks: every colour, space and corner, in your own CSS.
+            </p>
+          </empty-tortilla-card>
+        </figure>
+
+        <p>
+          empty-tortilla only makes the first decision. Each component renders plain elements into
+          the light DOM, with no shadow root and no stylesheet, and marks every element it creates
+          so your CSS can find it
+        </p>
+
+        <div class="figure-pair">
+          <figure>
+            <figcaption>What you write</figcaption>
+            <!-- prettier-ignore -->
+            <empty-tortilla-code-block language="html" label="What you write"><span data-lang="html">&lt;empty-tortilla-switch
+  label="Two-factor sign-in"
+  checked
+&gt;&lt;/empty-tortilla-switch&gt;</span></empty-tortilla-code-block>
+          </figure>
+          <div class="pair-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <path d="M4 12h15M13 6l6 6-6 6" />
+            </svg>
+          </div>
+          <figure>
+            <figcaption>What ends up in the page</figcaption>
+            <!-- prettier-ignore -->
+            <empty-tortilla-code-block language="html" label="What ends up in the page"><span data-lang="html">&lt;empty-tortilla-switch&gt;
+  &lt;div data-empty-tortilla-component-name="switch" data-state="checked"&gt;
+    &lt;label data-empty-tortilla-component-name="label" for="…"&gt;Two-factor sign-in&lt;/label&gt;
+    &lt;empty-tortilla-toggle data-part="track" data-state="checked"&gt;
+      &lt;button role="switch" aria-checked="true" id="…"&gt;
+        &lt;span data-part="thumb" data-state="checked"&gt;&lt;/span&gt;
+      &lt;/button&gt;
+    &lt;/empty-tortilla-toggle&gt;
+  &lt;/div&gt;
+&lt;/empty-tortilla-switch&gt;</span></empty-tortilla-code-block>
+          </figure>
+        </div>
+
+        <p>
+          Three attributes are the whole styling contract. They are marked in the page's output
+          above, in the colour of their card below
+        </p>
+        <!-- items (terms and slots) are set by src/main.ts; each slot is moved into its <dd>. -->
+        <empty-tortilla-descriptions id="contract" class="contract" layout="none">
+          <div slot="part" class="contract-part">
+            <svg viewBox="0 0 220 84" aria-hidden="true">
+              <rect class="ill-track" x="16" y="26" width="76" height="36" rx="18" />
+              <circle class="ill-thumb" cx="74" cy="44" r="13" />
+              <path class="ill-lead" d="M74 31V14h46M40 62v12h80" />
+              <text class="ill-label" x="126" y="18">thumb</text>
+              <text class="ill-label" x="126" y="78">track</text>
+            </svg>
+            <p>
+              Names each inner element: <code>track</code>, <code>thumb</code>, <code>panel</code>,
+              <code>overlay</code>. Style it from a stylesheet, or pass a class to it through the
+              matching <code>trackClass</code> prop if you prefer utilities.
+            </p>
+          </div>
+          <div slot="state" class="contract-state">
+            <svg viewBox="0 0 220 84" aria-hidden="true">
+              <rect class="ill-track" x="16" y="6" width="56" height="30" rx="15" />
+              <circle class="ill-thumb" cx="31" cy="21" r="11" />
+              <text class="ill-label" x="86" y="26">unchecked</text>
+              <rect class="ill-track ill-on" x="16" y="48" width="56" height="30" rx="15" />
+              <circle class="ill-thumb ill-on" cx="57" cy="63" r="11" />
+              <text class="ill-label" x="86" y="68">checked</text>
+            </svg>
+            <p>
+              Tells you what the part is doing: <code>checked</code>, <code>open</code>,
+              <code>selected</code>, <code>invalid</code>, <code>disabled</code>. No class toggling
+              in your own code.
+            </p>
+          </div>
+          <div slot="name" class="contract-name">
+            <svg viewBox="0 0 220 84" aria-hidden="true">
+              <rect class="ill-box" x="6" y="18" width="208" height="58" rx="10" />
+              <rect class="ill-tag" x="16" y="8" width="62" height="20" rx="10" />
+              <text class="ill-label ill-tag-text" x="47" y="22">switch</text>
+              <rect class="ill-text" x="20" y="44" width="92" height="8" rx="4" />
+              <rect class="ill-track ill-on" x="148" y="36" width="48" height="26" rx="13" />
+              <circle class="ill-thumb ill-on" cx="183" cy="49" r="9" />
+            </svg>
+            <p>
+              Marks a component's outer element. Anchor on it when a part name is shared, so a rule
+              for the slider's <code>track</code> never reaches the switch.
+            </p>
+          </div>
+        </empty-tortilla-descriptions>
+
+        <p>Everything else is included and tested</p>
+        <div class="feature-groups">
+          <div class="feature-group">
+            <h3>Accessibility</h3>
+            <p class="feature-group-note">
+              Accessibility is built in, but not yet tested with every screen reader, browser and
+              device
+            </p>
+            <ul class="features">
+              <li>
+                <empty-tortilla-card class="feature">
+                  <div slot="header">
+                    <span class="feature-icon" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="16" height="16">
+                        <path
+                          d="M2 5V3a1 1 0 0 1 1-1h2M11 2h2a1 1 0 0 1 1 1v2M14 11v2a1 1 0 0 1-1 1h-2M5 14H3a1 1 0 0 1-1-1v-2M5.5 5.5h5v5h-5z"
+                        />
+                      </svg>
+                    </span>
+                    <h4>Focus management</h4>
+                  </div>
+                  <p>
+                    Dialogs, sheets and the command palette trap focus while they are open, and hand
+                    it back to whatever had it before.
+                  </p>
+                </empty-tortilla-card>
+              </li>
+              <li>
+                <empty-tortilla-card class="feature">
+                  <div slot="header">
+                    <span class="feature-icon" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="16" height="16">
+                        <path d="M2 4.5h12v7H2zM4.5 7h1M7.5 7h1M10.5 7h1M5 9.5h6" />
+                      </svg>
+                    </span>
+                    <h4>Keyboard first</h4>
+                  </div>
+                  <p>
+                    One Tab stop per composite widget, the arrow keys inside it. Storybook has the
+                    keyboard map of every interactive component.
+                  </p>
+                </empty-tortilla-card>
+              </li>
+              <li>
+                <empty-tortilla-card class="feature">
+                  <div slot="header">
+                    <span class="feature-icon" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="16" height="16">
+                        <path
+                          d="M2.5 6.5H5l3-2.5v8l-3-2.5H2.5zM11 6a3 3 0 0 1 0 4M12.8 4.2a5.5 5.5 0 0 1 0 7.6"
+                        />
+                      </svg>
+                    </span>
+                    <h4>
+                      Screen readers
+                      <empty-tortilla-badge
+                        label="Work in progress"
+                        outer-class="wip-badge"
+                      ></empty-tortilla-badge>
+                    </h4>
+                  </div>
+                  <p>
+                    Roles, states and labels are wired up, and changes a sighted user would notice
+                    are announced through a shared live region. Not yet tested with every reader.
+                  </p>
+                </empty-tortilla-card>
+              </li>
+              <li>
+                <empty-tortilla-card class="feature">
+                  <div slot="header">
+                    <span class="feature-icon" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="16" height="16">
+                        <path d="M2 5.5c2-2 4 2 6 0s4 2 6 0M2 10.5h12" />
+                      </svg>
+                    </span>
+                    <h4>Motion on your terms</h4>
+                  </div>
+                  <p>
+                    Animated components take a <code>disableAnimations</code> prop, and the ones
+                    that move by script follow the system's reduce-motion setting.
+                  </p>
+                </empty-tortilla-card>
+              </li>
+            </ul>
+          </div>
+          <div class="feature-group">
+            <h3>Languages and regions</h3>
+            <p class="feature-group-note">
+              Text, numbers and keys follow the reader's language and writing direction
+            </p>
+            <ul class="features">
+              <li>
+                <empty-tortilla-card class="feature">
+                  <div slot="header">
+                    <span class="feature-icon" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="16" height="16">
+                        <path
+                          d="M2 3.5h6M5 2v1.5M3.5 3.5c.5 2.5 2 4 4 5M6.5 3.5c-.5 2.5-2 4-4 5M9 14l2.5-6 2.5 6M9.8 12h3.4"
+                        />
+                      </svg>
+                    </span>
+                    <h4>Every string is a prop</h4>
+                  </div>
+                  <p>
+                    Labels, announcements and messages, with <code>{count}</code>-style placeholders
+                    so a translation can reorder words. CI blocks hard-coded text.
+                  </p>
+                </empty-tortilla-card>
+              </li>
+              <li>
+                <empty-tortilla-card class="feature">
+                  <div slot="header">
+                    <span class="feature-icon" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="16" height="16">
+                        <circle class="ring" cx="8" cy="8" r="5.8" />
+                        <path
+                          d="M2.2 8h11.6M8 2.2c1.7 1.6 2.5 3.6 2.5 5.8S9.7 12.2 8 13.8M8 2.2C6.3 3.8 5.5 5.8 5.5 8s.8 4.2 2.5 5.8"
+                        />
+                      </svg>
+                    </span>
+                    <h4>Numbers in the reader's format</h4>
+                  </div>
+                  <p>
+                    Forty components format numbers with Intl through a <code>locale</code> prop,
+                    and number inputs accept Arabic, Persian, Devanagari and full-width digits.
+                  </p>
+                </empty-tortilla-card>
+              </li>
+              <li>
+                <empty-tortilla-card class="feature">
+                  <div slot="header">
+                    <span class="feature-icon" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="16" height="16">
+                        <path d="M2 5.5h10.5L10 3M14 10.5H3.5L6 13" />
+                      </svg>
+                    </span>
+                    <h4>Right-to-left</h4>
+                  </div>
+                  <p>
+                    Under <code>dir="rtl"</code> the arrow keys follow the reading direction,
+                    checked in 28 browser tests.
+                  </p>
+                </empty-tortilla-card>
+              </li>
+              <li>
+                <empty-tortilla-card class="feature">
+                  <div slot="header">
+                    <span class="feature-icon" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="16" height="16">
+                        <path d="M2 4.5h12v7H2zM4.5 9.5h1M7 9.5h1M9.5 9.5h1M11.5 6.5v2" />
+                      </svg>
+                    </span>
+                    <h4>Input methods</h4>
+                  </div>
+                  <p>
+                    Keyboard shortcuts wait while an input method is composing, so typing Chinese,
+                    Japanese or Korean is never cut short.
+                  </p>
+                </empty-tortilla-card>
+              </li>
+            </ul>
+          </div>
+          <div class="feature-group">
+            <h3>Forms, touch and popups</h3>
+            <p class="feature-group-note">
+              Components behave like native controls in a form, under a finger and near the edge of
+              the screen
+            </p>
+            <ul class="features">
+              <li>
+                <empty-tortilla-card class="feature">
+                  <div slot="header">
+                    <span class="feature-icon" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="16" height="16">
+                        <path
+                          d="M4 2.5h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1ZM5.5 8.2l1.8 1.8 3.2-3.5"
+                        />
+                      </svg>
+                    </span>
+                    <h4>Real form controls</h4>
+                  </div>
+                  <p>
+                    Thirty-one form controls join a <code>&lt;form&gt;</code> through
+                    ElementInternals: they submit, reset and validate like native inputs.
+                  </p>
+                </empty-tortilla-card>
+              </li>
+              <li>
+                <empty-tortilla-card class="feature">
+                  <div slot="header">
+                    <span class="feature-icon" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="16" height="16">
+                        <path
+                          d="M6.5 8V3.5a1.25 1.25 0 0 1 2.5 0V8l3 .8a1.5 1.5 0 0 1 1.1 1.7l-.5 3H6.5L4 10.2a1.2 1.2 0 0 1 1.7-1.7z"
+                        />
+                      </svg>
+                    </span>
+                    <h4>Touch</h4>
+                  </div>
+                  <p>
+                    A tap is told apart from a scroll, with long-press and drag where a component
+                    needs them. Tested on phone emulation in CI.
+                  </p>
+                </empty-tortilla-card>
+              </li>
+              <li>
+                <empty-tortilla-card class="feature">
+                  <div slot="header">
+                    <span class="feature-icon" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="16" height="16">
+                        <path
+                          d="M3 2.5h10a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H9l-1 2-1-2H3a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1zM6 13.5h4"
+                        />
+                      </svg>
+                    </span>
+                    <h4>Popups that stay in view</h4>
+                  </div>
+                  <p>
+                    Tooltips, popovers and menus are placed with Floating UI, and flip or shift to
+                    stay on screen.
+                  </p>
+                </empty-tortilla-card>
+              </li>
+            </ul>
+          </div>
+          <div class="feature-group">
+            <h3>Quality</h3>
+            <p class="feature-group-note">
+              Every component is tested in real browsers, typed and held to a size budget
+            </p>
+            <ul class="features">
+              <li>
+                <empty-tortilla-card class="feature">
+                  <div slot="header">
+                    <span class="feature-icon" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="16" height="16">
+                        <path d="M2 3.5h12v9H2zM2 6h12M4.5 9l1.3 1.3 2.2-2.3" />
+                      </svg>
+                    </span>
+                    <h4>Tested three ways</h4>
+                  </div>
+                  <p>
+                    Unit tests, Storybook interaction tests, and browser tests in Chromium, Firefox
+                    and WebKit, for every component, each one scanned with axe-core.
+                  </p>
+                </empty-tortilla-card>
+              </li>
+              <li>
+                <empty-tortilla-card class="feature">
+                  <div slot="header">
+                    <span class="feature-icon" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="16" height="16">
+                        <path d="M4.5 7V5.2a3.5 3.5 0 0 1 7 0V7M3.5 7h9v6.5h-9z" />
+                      </svg>
+                    </span>
+                    <h4>Safe links and HTML</h4>
+                  </div>
+                  <p>Links and rich text go through one URL policy and an allowlist sanitiser.</p>
+                </empty-tortilla-card>
+              </li>
+              <li>
+                <empty-tortilla-card class="feature">
+                  <div slot="header">
+                    <span class="feature-icon" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="16" height="16">
+                        <path
+                          d="M8 1.8l5.5 3v6.4L8 14.2l-5.5-3V4.8zM2.5 4.8 8 7.8l5.5-3M8 7.8v6.4"
+                        />
+                      </svg>
+                    </span>
+                    <h4>Small and typed</h4>
+                  </div>
+                  <p>
+                    Import one tag at a time. TypeScript types ship with every component, and size
+                    budgets are checked in CI.
+                  </p>
+                </empty-tortilla-card>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="reuse" class="prose">
+        <h2>One implementation, every framework</h2>
+        <p>
+          The components are written once, as standard custom elements. Typed wrappers for React,
+          Vue, Angular and Svelte are generated from that same source at build time, so a fix in the
+          core is a fix everywhere and the wrappers cannot drift. Here is the same button, with the
+          same click event, in each.
+        </p>
+
+        <!-- The tortilla mark for @empty-tortilla/core, defined once. The framework logos are
+             empty-tortilla-icon with Iconify's "logos" set (CC0), registered in src/icons.ts. -->
+        <svg class="sprite" aria-hidden="true" focusable="false">
+          <symbol id="fw-core" viewBox="4 4 56 56">
+            <path
+              d="M55.65 40.1A25 25 0 1 1 23.9 8.35L24.94 12.22A23 23 0 0 0 51.78 39.06Z"
+              fill="currentColor"
+            />
+            <path d="M23.9 8.35A25 25 0 0 0 55.65 40.1Z" fill="#e9b824" />
+          </symbol>
+        </svg>
+        <empty-tortilla-tabs default-value="vanilla" outer-class="code-tabs">
+          <button slot="tabs" data-tab-id="vanilla">
+            <empty-tortilla-icon
+              class="fw-icon"
+              icon="logos:javascript"
+              size="18"
+            ></empty-tortilla-icon
+            >Vanilla
+          </button>
+          <button slot="tabs" data-tab-id="react">
+            <empty-tortilla-icon class="fw-icon" icon="logos:react" size="18"></empty-tortilla-icon
+            >React
+          </button>
+          <button slot="tabs" data-tab-id="vue">
+            <empty-tortilla-icon class="fw-icon" icon="logos:vue" size="18"></empty-tortilla-icon
+            >Vue
+          </button>
+          <button slot="tabs" data-tab-id="angular">
+            <empty-tortilla-icon
+              class="fw-icon"
+              icon="logos:angular-icon"
+              size="18"
+            ></empty-tortilla-icon
+            >Angular
+          </button>
+          <button slot="tabs" data-tab-id="svelte">
+            <empty-tortilla-icon
+              class="fw-icon"
+              icon="logos:svelte-icon"
+              size="18"
+            ></empty-tortilla-icon
+            >Svelte
+          </button>
+          <button slot="tabs" data-tab-id="solid">
+            <empty-tortilla-icon
+              class="fw-icon"
+              icon="logos:solidjs-icon"
+              size="18"
+            ></empty-tortilla-icon
+            >Solid
+          </button>
+
+          <empty-tortilla-tab-panel tab-id="vanilla">
+            <figure class="snippet">
+              <figcaption>
+                <span class="snippet-file">index.html</span>
+                <code class="snippet-install">npm install @empty-tortilla/core</code>
+              </figcaption>
+              <!-- prettier-ignore -->
+              <empty-tortilla-code-block language="js" label="index.html"><span data-lang="js">&lt;empty-tortilla-button label="Save changes"&gt;&lt;/empty-tortilla-button&gt;
+
+&lt;script type="module"&gt;
+  import '@empty-tortilla/core/components/empty-tortilla-button.js';
+
+  document
+    .querySelector('empty-tortilla-button')
+    .addEventListener('emptyTortillaButtonClick', save);
+&lt;/script&gt;</span><empty-tortilla-copy-button slot="actions" data-copy-from="previous" label="Copy" copied-label="Copied" aria-label="Copy index.html" outer-class="copy"></empty-tortilla-copy-button></empty-tortilla-code-block>
+            </figure>
+          </empty-tortilla-tab-panel>
+
+          <empty-tortilla-tab-panel tab-id="react">
+            <figure class="snippet">
+              <figcaption>
+                <span class="snippet-file">Settings.tsx</span>
+                <code class="snippet-install">npm install @empty-tortilla/react</code>
+              </figcaption>
+              <!-- prettier-ignore -->
+              <empty-tortilla-code-block language="js" label="Settings.tsx"><span data-lang="js">import { EmptyTortillaButton } from '@empty-tortilla/react';
+
+export function Settings() {
+  return (
+    &lt;EmptyTortillaButton
+      label="Save changes"
+      onEmptyTortillaButtonClick={save}
+    /&gt;
+  );
+}</span><empty-tortilla-copy-button slot="actions" data-copy-from="previous" label="Copy" copied-label="Copied" aria-label="Copy Settings.tsx" outer-class="copy"></empty-tortilla-copy-button></empty-tortilla-code-block>
+            </figure>
+          </empty-tortilla-tab-panel>
+
+          <empty-tortilla-tab-panel tab-id="vue">
+            <figure class="snippet">
+              <figcaption>
+                <span class="snippet-file">Settings.vue</span>
+                <code class="snippet-install">npm install @empty-tortilla/vue</code>
+              </figcaption>
+              <!-- prettier-ignore -->
+              <empty-tortilla-code-block language="js" label="Settings.vue"><span data-lang="js">&lt;script setup&gt;
+import { EmptyTortillaButton } from '@empty-tortilla/vue';
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;EmptyTortillaButton
+    label="Save changes"
+    @empty-tortilla-button-click="save"
+  /&gt;
+&lt;/template&gt;</span><empty-tortilla-copy-button slot="actions" data-copy-from="previous" label="Copy" copied-label="Copied" aria-label="Copy Settings.vue" outer-class="copy"></empty-tortilla-copy-button></empty-tortilla-code-block>
+            </figure>
+          </empty-tortilla-tab-panel>
+
+          <empty-tortilla-tab-panel tab-id="angular">
+            <figure class="snippet">
+              <figcaption>
+                <span class="snippet-file">settings.component.ts</span>
+                <code class="snippet-install">npm install @empty-tortilla/angular</code>
+              </figcaption>
+              <!-- prettier-ignore -->
+              <empty-tortilla-code-block language="js" label="settings.component.ts"><span data-lang="js">import { Component } from '@angular/core';
+import { EmptyTortillaButton } from '@empty-tortilla/angular';
+
+@Component({
+  selector: 'app-settings',
+  standalone: true,
+  imports: [EmptyTortillaButton],
+  template: `
+    &lt;empty-tortilla-button
+      label="Save changes"
+      (emptyTortillaButtonClick)="save()"
+    &gt;&lt;/empty-tortilla-button&gt;
+  `,
+})
+export class SettingsComponent {}</span><empty-tortilla-copy-button slot="actions" data-copy-from="previous" label="Copy" copied-label="Copied" aria-label="Copy settings.component.ts" outer-class="copy"></empty-tortilla-copy-button></empty-tortilla-code-block>
+            </figure>
+          </empty-tortilla-tab-panel>
+
+          <empty-tortilla-tab-panel tab-id="svelte">
+            <figure class="snippet">
+              <figcaption>
+                <span class="snippet-file">Settings.svelte</span>
+                <code class="snippet-install">npm install @empty-tortilla/svelte</code>
+              </figcaption>
+              <!-- prettier-ignore -->
+              <empty-tortilla-code-block language="js" label="Settings.svelte"><span data-lang="js">&lt;script&gt;
+  import { EmptyTortillaButton } from '@empty-tortilla/svelte';
+&lt;/script&gt;
+
+&lt;EmptyTortillaButton
+  label="Save changes"
+  onemptyTortillaButtonClick={save}
+/&gt;</span><empty-tortilla-copy-button slot="actions" data-copy-from="previous" label="Copy" copied-label="Copied" aria-label="Copy Settings.svelte" outer-class="copy"></empty-tortilla-copy-button></empty-tortilla-code-block>
+            </figure>
+          </empty-tortilla-tab-panel>
+
+          <empty-tortilla-tab-panel tab-id="solid">
+            <figure class="snippet">
+              <figcaption>
+                <span class="snippet-file">Settings.tsx</span>
+                <code class="snippet-install">npm install @empty-tortilla/core</code>
+              </figcaption>
+              <!-- prettier-ignore -->
+              <empty-tortilla-code-block language="js" label="Settings.tsx"><span data-lang="js">import '@empty-tortilla/core/components/empty-tortilla-button.js';
+
+export function Settings() {
+  return (
+    &lt;empty-tortilla-button
+      label="Save changes"
+      on:emptyTortillaButtonClick={save}
+    /&gt;
+  );
+}</span><empty-tortilla-copy-button slot="actions" data-copy-from="previous" label="Copy" copied-label="Copied" aria-label="Copy Settings.tsx" outer-class="copy"></empty-tortilla-copy-button></empty-tortilla-code-block>
+            </figure>
+          </empty-tortilla-tab-panel>
+        </empty-tortilla-tabs>
+
+        <empty-tortilla-data-table-primitive
+          id="packages"
+          label="Packages"
+          table-class="packages"
+        ></empty-tortilla-data-table-primitive>
+        <!-- Table rows are only parsed inside a table or a template; src/main.ts moves these into
+             the primitive's table. -->
+        <template id="packages-rows">
+          <thead slot="header">
+            <tr>
+              <th>Package</th>
+              <th>What it is</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="pkg"
+                  ><svg class="fw-icon" aria-hidden="true" focusable="false">
+                    <use href="#fw-core" /></svg
+                  ><code>@empty-tortilla/core</code></span
+                >
+              </td>
+              <td>
+                The components. Import a tag at a time, or the loader to register all of them. Solid
+                and plain HTML use it directly.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="pkg"
+                  ><empty-tortilla-icon
+                    class="fw-icon"
+                    icon="logos:react"
+                    size="18"
+                  ></empty-tortilla-icon
+                  ><code>@empty-tortilla/react</code></span
+                >
+              </td>
+              <td>React components with typed props and events.</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="pkg"
+                  ><empty-tortilla-icon
+                    class="fw-icon"
+                    icon="logos:vue"
+                    size="18"
+                  ></empty-tortilla-icon
+                  ><code>@empty-tortilla/vue</code></span
+                >
+              </td>
+              <td>Vue 3 components, with <code>v-model</code> on form controls.</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="pkg"
+                  ><empty-tortilla-icon
+                    class="fw-icon"
+                    icon="logos:angular-icon"
+                    size="18"
+                  ></empty-tortilla-icon
+                  ><code>@empty-tortilla/angular</code></span
+                >
+              </td>
+              <td>Standalone directives with ControlValueAccessor for reactive forms.</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="pkg"
+                  ><empty-tortilla-icon
+                    class="fw-icon"
+                    icon="logos:svelte-icon"
+                    size="18"
+                  ></empty-tortilla-icon
+                  ><code>@empty-tortilla/svelte</code></span
+                >
+              </td>
+              <td>Svelte 5 components.</td>
+            </tr>
+          </tbody>
+        </template>
+      </section>
+
+      <section id="components" class="prose">
+        <h2>What's in the box</h2>
+        <p>
+          Each one has a page here with a live story and its full API, and a Storybook page with
+          controls, an accessibility report and the keyboard map. Pick one, or
+          <empty-tortilla-link href="./components/" label="browse them all"></empty-tortilla-link>
+        </p>
+        <!-- Category cards, added by src/main.ts, packed by empty-tortilla-masonry: dealt to the
+             columns in turn from the left (round-robin), each straight under the card before it in
+             its column, so every row starts on the left and the ragged end is on the right. -->
+        <empty-tortilla-masonry
+          id="component-index"
+          class="index"
+          min-column-width="320"
+          gap="16"
+          placement="round-robin"
+        ></empty-tortilla-masonry>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>MIT licensed.</span>
+      <empty-tortilla-link external data-sb="" href="#" label="Storybook"
+        ><span slot="end-icon" class="external-mark"
+          ><empty-tortilla-icon icon="lucide:external-link" size="14"></empty-tortilla-icon
+          ><span class="visually-hidden"> (opens in a new tab)</span></span
+        ></empty-tortilla-link
+      >
+      <empty-tortilla-link
+        external
+        href="https://github.com/empty-tortilla/empty-tortilla"
+        label="Source on GitHub"
+        ><span slot="end-icon" class="external-mark"
+          ><empty-tortilla-icon icon="lucide:external-link" size="14"></empty-tortilla-icon
+          ><span class="visually-hidden"> (opens in a new tab)</span></span
+        ></empty-tortilla-link
+      >
+      <span class="made">
+        Made with <span class="heart" aria-hidden="true">♥</span>
+        <span class="visually-hidden">love&nbsp;</span>
+        from
+        <empty-tortilla-link href="https://eiilo.com" external outer-class="eiilo">
+          <!-- eiilo's wordmark, as on eiilo.com, its frame cropped to the drawing. -->
+          <svg
+            viewBox="233.35 434.86 518.95 134.24"
+            width="58"
+            height="15"
+            role="img"
+            aria-label="eiilo"
+            focusable="false"
+          >
+            <defs>
+              <linearGradient
+                id="eiilo-gradient"
+                x1="313.75"
+                y1="348.16"
+                x2="707.77"
+                y2="685.88"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset=".12" stop-color="#80e58b" />
+                <stop offset=".25" stop-color="#80e489" />
+                <stop offset=".3" stop-color="#80e482" />
+                <stop offset=".31" stop-color="#81e47e" />
+                <stop offset=".42" stop-color="#7fe388" />
+                <stop offset=".8" stop-color="#7ae0ad" />
+                <stop offset="1" stop-color="#78e0bb" />
+              </linearGradient>
+            </defs>
+            <path
+              fill="url(#eiilo-gradient)"
+              d="M366.19,512.12l.4-77.25h-133.24v133.24h133.24l-.4-40.98h-50v16h-33v-31h83ZM283.48,464.2l33.71-.09v17l-33.71-.26v-16.65ZM619.19,435.12l-.13,133.98h133.24l-.11-133.98h-133ZM702.12,521.14l-32.93-.02v-34l32.93.71v33.31ZM444.11,485.16v82.94h-60.86v-82.94h60.86ZM444.11,434.86v33.31h-60.86v-33.31h60.86ZM520.19,434.86v83.61h-60.86v-83.61h60.86ZM520.19,534.79v33.31h-60.86v-33.31h60.86ZM602.41,569.1h-66.62l.4-133.98h67l-.78,133.98Z"
+            /></svg
+          ><span slot="end-icon" class="external-mark"
+            ><empty-tortilla-icon icon="lucide:external-link" size="14"></empty-tortilla-icon
+            ><span class="visually-hidden"> (opens in a new tab)</span></span
+          ></empty-tortilla-link
+        >
+      </span>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

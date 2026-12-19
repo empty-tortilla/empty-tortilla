@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      stencil:
+        patterns:
+          - '@stencil/*'
+      storybook:
+        patterns:
+          - '@storybook/*'
+          - storybook
+      playwright:
+        patterns:
+          - '@playwright/*'
+          - playwright
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

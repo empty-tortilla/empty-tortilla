@@ -1,0 +1,49 @@
+packages:
+  - 'packages/*'
+  - 'apps/*'
+
+publicHoistPattern:
+  - '*storybook*'
+  - '@storybook/*'
+  - lit
+
+packageExtensions:
+  '@analogjs/vite-plugin-angular@*':
+    peerDependencies:
+      typescript: '*'
+
+patchedDependencies:
+  '@stencil/vitest@1.8.3': patches/@stencil__vitest@1.8.3.patch
+  # The Actions tab's badge kept its count in manager-wide state, so every logged action
+  # re-rendered the whole manager, Controls table included (60-90 ms each): a drag that logs
+  # an Input per step stalled. Redo the patch on a Storybook upgrade unless fixed upstream.
+  storybook@10.6.11: patches/storybook@10.6.11.patch
+
+overrides:
+  # One Playwright in the workspace: the e2e (@playwright/test) and the Storybook runner
+  # (@vitest/browser-playwright) must launch the same installed browsers.
+  playwright: 1.58.2
+  '@playwright/test': 1.58.2
+  'picomatch@<2.3.2': '>=2.3.2'
+  'picomatch@>=4.0.0 <4.0.4': '>=4.0.4'
+  # Security floors, for a package that a dependency still asks for in a vulnerable range (a
+  # pinned version, or a range that ends below the fix). Each floor stays in the major the
+  # dependent was written for, unless the fix exists only in a later one: minimatch 3 calls
+  # brace-expansion 1 as a function, and a later major exports an object.
+  'brace-expansion@>=1.0.0 <1.1.21': ^1.1.21
+  # @angular/build pins semver 7.7.4.
+  'semver@>=7.0.0 <7.8.6': ^7.8.6
+  # @angular/build pins beasties 0.4.1, which asks for css-what 7 (and css-select 6 with it).
+  'css-what@<8.1.0': ^8.1.0
+  # Jest 30 asks for glob 13 and test-exclude 7 for glob 10; the fix is in 14 only.
+  'glob@<14.0.6': ^14.0.6
+  # ts-morph (the Stencil react output target, the Analog Angular plugin) asks for minimatch 9
+  # and test-exclude 7 for minimatch 10; the fix is in 11 only.
+  'minimatch@>=7.0.0 <11.0.8': ^11.0.8
+
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
+  unrs-resolver: true

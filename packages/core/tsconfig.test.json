@@ -1,0 +1,28 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "target": "ES2022",
+    "lib": ["es2022", "dom", "dom.iterable", "ESNext.Disposable"],
+    "types": ["node", "vitest/globals", "@stencil/vitest/globals"],
+    "noUnusedLocals": false,
+    "noUnusedParameters": false
+  },
+  "include": [
+    "src/**/*.spec.ts",
+    "src/**/*.spec.tsx",
+    "src/**/*.e2e.ts",
+    "src/**/*.stories.ts",
+    "src/components.d.ts",
+    "src/e2e-utils.ts",
+    "src/e2e-fixtures.ts",
+    "src/e2e-keys.ts",
+    "src/test-setup.ts",
+    "src/test-utils/**/*.ts",
+    "src/story-utils.ts",
+    "src/__stubs__/**/*.ts",
+    "playwright.config.ts",
+    "vitest.config.ts"
+  ],
+  "exclude": ["node_modules", "dist", "www", "www-*"]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "@empty-tortilla/storybook",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "storybook dev -p 6006",
+    "build": "storybook build",
+    "test": "pnpm --filter @empty-tortilla/core build && vitest run"
+  },
+  "dependencies": {
+    "@empty-tortilla/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@iconify-icons/mdi": "^2.0.0",
+    "@iconify-json/lucide": "^1.2.157",
+    "@storybook/addon-a11y": "^10.6.11",
+    "@storybook/addon-docs": "^10.6.11",
+    "@storybook/addon-mcp": "^10.6.11",
+    "@storybook/addon-vitest": "^10.6.11",
+    "@storybook/web-components-vite": "^10.6.11",
+    "@tailwindcss/vite": "^4.2.2",
+    "@vitest/browser": "^4.1.12",
+    "@vitest/browser-playwright": "^4.1.12",
+    "@vitest/coverage-istanbul": "4.1.12",
+    "eslint-plugin-storybook": "10.6.11",
+    "lit": "^3.0.0",
+    "playwright": "^1.58.2",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "remark-gfm": "^4.0.1",
+    "storybook": "^10.6.11",
+    "tailwindcss": "^4.2.2",
+    "vite": "^8.4.4",
+    "vitest": "^4.1.12"
+  }
+}

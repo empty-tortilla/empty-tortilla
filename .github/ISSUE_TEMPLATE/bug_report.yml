@@ -1,0 +1,52 @@
+name: Bug report
+description: Report a defect in a component or framework wrapper
+labels: [bug]
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      description: Which component (e.g. `empty-tortilla-combobox`)? Leave blank for framework/build issues.
+    validations:
+      required: false
+  - type: dropdown
+    id: framework
+    attributes:
+      label: Framework
+      options:
+        - Vanilla / custom elements
+        - React
+        - Vue
+        - Angular
+        - Svelte
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: Minimal steps or a link to a StackBlitz / CodeSandbox.
+      placeholder: |
+        1. Render `<empty-tortilla-x ...>`
+        2. Click …
+        3. Observed …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Browser, OS, package versions (`@empty-tortilla/*`, framework).
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional context

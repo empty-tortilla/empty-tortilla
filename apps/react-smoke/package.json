@@ -1,0 +1,26 @@
+{
+  "name": "@empty-tortilla/react-smoke",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:smoke": "pnpm build && playwright test"
+  },
+  "dependencies": {
+    "@empty-tortilla/core": "workspace:*",
+    "@empty-tortilla/react": "workspace:*",
+    "@iconify-icons/mdi": "^2.0.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^4.5.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4"
+  }
+}
