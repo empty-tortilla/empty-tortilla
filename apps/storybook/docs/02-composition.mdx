@@ -1,0 +1,195 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Composition Recipes" />
+
+# Composition Recipes
+
+Headless primitives are designed to stack. These are the common combinations.
+
+## A searchable picker in a dialog (Combobox + Dialog)
+
+For a command palette, use `empty-tortilla-command-palette`: it opens on a shortcut, filters as
+you type and groups its commands. To put any other searchable list in a dialog, stack the two
+primitives:
+
+```html
+<empty-tortilla-dialog open heading="Search">
+  <empty-tortilla-combobox label="Command">
+    <empty-tortilla-combobox-option
+      value="new-file"
+      label="New file"
+    ></empty-tortilla-combobox-option>
+    <empty-tortilla-combobox-option value="open" label="Open…"></empty-tortilla-combobox-option>
+    <empty-tortilla-combobox-option
+      value="settings"
+      label="Preferences"
+    ></empty-tortilla-combobox-option>
+  </empty-tortilla-combobox>
+</empty-tortilla-dialog>
+```
+
+Set the dialog's `open` property from your state, and listen for `emptyTortillaComboboxChange` on
+the combobox to act on the choice and close the dialog.
+
+## Notification stack (Toast + Alert)
+
+Use `alert` for inline, contextual messages (form errors, banner notices). Use `toast` for transient, out-of-flow notifications that shouldn't steal focus:
+
+```html
+<empty-tortilla-toast-provider placement="top-right" max-visible="3">
+  <!-- Imperatively: toastProvider.add({ heading: 'Saved', variant: 'success' }) -->
+</empty-tortilla-toast-provider>
+
+<empty-tortilla-alert
+  variant="warning"
+  heading="Unsaved changes"
+  dismissible
+></empty-tortilla-alert>
+```
+
+## Confirm dialog
+
+A plain `dialog` does for a confirm. For a destructive one prefer `empty-tortilla-alert-dialog`
+(Escape and the backdrop do not close it); for a small inline one, `empty-tortilla-popconfirm`:
+
+```html
+<empty-tortilla-dialog open heading="Delete project?">
+  <p>This action cannot be undone.</p>
+  <div slot="footer">
+    <empty-tortilla-button label="Cancel"></empty-tortilla-button>
+    <empty-tortilla-button label="Delete"></empty-tortilla-button>
+  </div>
+</empty-tortilla-dialog>
+```
+
+The dialog handles focus trap, scroll lock, focus-return on close, and Escape dismissal — you just wire the buttons and set `open` from your state.
+
+## Filterable select (Combobox)
+
+Combobox already does this — use it instead of writing a custom `<select>` with search:
+
+```html
+<empty-tortilla-combobox label="Country" filter-mode="contains">
+  <empty-tortilla-combobox-option
+    value="gb"
+    label="United Kingdom"
+  ></empty-tortilla-combobox-option>
+  <empty-tortilla-combobox-option value="us" label="United States"></empty-tortilla-combobox-option>
+  <!-- … -->
+</empty-tortilla-combobox>
+```
+
+## Form with native validation
+
+Form-associated components participate in `<form>` submission, `reset()`, and `checkValidity()` automatically — no wrapper state needed:
+
+```html
+<form>
+  <empty-tortilla-text-field name="email" required label="Email"></empty-tortilla-text-field>
+  <empty-tortilla-checkbox name="terms" required label="I agree"></empty-tortilla-checkbox>
+  <empty-tortilla-button type="submit" label="Sign up"></empty-tortilla-button>
+</form>
+```
+
+Call `form.reset()` and every field resets. Submit the form and you get a `FormData` with all named fields.
+
+## Toggle tip (Popover + `role="status"`)
+
+The little "i" beside a form label that explains what a field means. It is a popover, not a
+tooltip, and the difference is not cosmetic:
+
+- A tooltip is `role="tooltip"` referenced by `aria-describedby`, so it is read _as part of_
+  its trigger. Wrong here — the trigger is a button called "More information", and the content
+  is a separate thing the user asked to see. Use `role="status"` so it is announced on its own
+  terms.
+- Hover-only content is unreachable by touch and by keyboard. Use a real `<button>` and
+  popover's default `openOn="click"`.
+- Name the trigger. It is usually a bare glyph, so without an `aria-label` it announces as an
+  unnamed button.
+
+```html
+<empty-tortilla-popover placement="top">
+  <button slot="trigger" aria-label="What is a slug?">?</button>
+  <div role="status">The URL-safe version of the title, used in the page address.</div>
+</empty-tortilla-popover>
+```
+
+Popover wires `aria-expanded` and `aria-controls` onto the slotted trigger for you.
+
+## Sticky full-bleed header (Bleed + Affix)
+
+A section header that runs edge to edge inside a padded article _and_ sticks on scroll.
+**The nesting order matters, and getting it wrong fails quietly.**
+
+```html
+<article style="padding: 24px">
+  <!-- Bleed OUTSIDE affix. -->
+  <empty-tortilla-bleed inline="24px">
+    <empty-tortilla-affix content-class="sticky-bar"> Section header </empty-tortilla-affix>
+  </empty-tortilla-bleed>
+</article>
+```
+
+Affix measures its own content box when it pins and freezes that width. With bleed on the
+outside, it measures the full bled width and the fixed box matches what is on screen.
+
+Put bleed **inside** affix and it measures the un-bled width instead; the bled child then
+simply overflows it. That looks correct until anything is styled on affix's own content part —
+a background, border or shadow renders at the narrower width against a wider child, leaving a
+notch at each end — and it breaks outright under `overflow: hidden`.
+
+## Status indicator on an avatar
+
+`empty-tortilla-status` has an `indicator` mode that pins its dot to a corner of whatever you
+slot into it, so you do not have to hand-roll the positioned wrapper:
+
+```html
+<empty-tortilla-status
+  indicator
+  status="online"
+  placement="bottom-end"
+  status-label="Ada is online"
+>
+  <img src="avatar.jpg" alt="Ada Lovelace" />
+</empty-tortilla-status>
+```
+
+The dot is `aria-hidden` and the meaning always lives in text, because status colours are
+conventionally red and green — the single worst pair to rely on. Placement uses logical
+insets, so `bottom-end` is the bottom-right corner in LTR and the bottom-left in RTL with no
+extra work.
+
+## Rich values in a description list (Descriptions + anything)
+
+`empty-tortilla-descriptions` is the one list-shaped component in the library with **no child
+component**, and the reason is worth knowing because it applies to anything you nest inside a
+`<dl>` yourself.
+
+HTML allows only `<dt>`, `<dd>`, `<div>`, `<script>` and `<template>` as children of a `<dl>`.
+This is a light-DOM library, so a `<empty-tortilla-descriptions-item>` tag would really sit
+inside the `<dl>` and really break it — `display: contents` does not rescue it, because that
+removes the element's _box_, not the element, and both the content model and the accessibility
+mapping read the DOM. axe reports `definition-list` and `dlitem` violations for that markup in
+a real browser, not just under a test renderer.
+
+So rich values are **projected** instead. An item that names a slot renders `<dd><slot
+name="…"/></dd>`, and the light-DOM child carrying that slot name is moved into the `<dd>`,
+where flow content is perfectly valid:
+
+```html
+<empty-tortilla-descriptions id="account" layout="grid" columns="2">
+  <empty-tortilla-status slot="status" status="online" label="Active"></empty-tortilla-status>
+  <a slot="owner" href="mailto:ada@example.com">ada@example.com</a>
+</empty-tortilla-descriptions>
+
+<script>
+  document.getElementById('account').items = [
+    { term: 'Plan', description: 'Pro (annual)' },
+    { term: 'Status', slot: 'status' },
+    { term: 'Owner', slot: 'owner' },
+  ];
+</script>
+```
+
+`termSlot` does the same for the `<dt>`. Plain string values need no slot at all — pass
+`description` and the component renders the text directly.

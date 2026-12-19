@@ -1,0 +1,163 @@
+name: Release
+
+# Started by hand: Actions → Release → Run workflow, on the default branch. One run releases
+# what the branch holds and no release has yet, or finds that there is nothing to release.
+#
+#   1. scripts/release-plan.mjs decides. The version the branch holds has its tag, and the
+#      branch is the same as that tag: nothing to release, and the run ends there, green.
+#      Otherwise the pending changesets give the version.
+#   2. CI has to have passed on the commit: what is released is what CI tested, plus the
+#      version numbers.
+#   3. `changeset version` writes the version and the changelogs. That is one commit, on
+#      `release/v<version>`, and it is the commit that is released.
+#   4. `pnpm release` publishes the five packages to npm, after its own gates: the licence
+#      audit, a clean build, the type-check and the packed-package checks.
+#   5. A pull request brings that commit to the default branch. Until it is merged the branch
+#      still says the version before, and a new run refuses to release.
+#   6. The tag `<core package>@<version>` and its GitHub Release go on that commit. Last, so
+#      that a run which failed before this can be started again: every step before it can be
+#      repeated.
+#   7. The After release workflow is started for the version: it gives it its place on the site.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    # Not `ubuntu-latest`: `pnpm install` needs an Ubuntu the installed Playwright has a
+    # chromium build for (see the note in ci.yml).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      # Push the release branch, create the tag and the GitHub Release.
+      contents: write
+      # Open the pull request. The repository has to allow it too: Settings → Actions →
+      # General → "Allow GitHub Actions to create and approve pull requests".
+      pull-requests: write
+      # npm provenance: the registry checks each package's `repository.url` against this repo.
+      id-token: write
+      # Read the CI runs of the commit, and start the After release workflow.
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - name: Only from the default branch
+        if: github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        run: |
+          echo "::error::A release is made from $DEFAULT_BRANCH: start the workflow on that branch."
+          exit 1
+
+      # The whole history, with the tags: the plan compares the branch with a release's tag.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Is there something to release?
+        id: plan
+        run: node scripts/release-plan.mjs
+
+      - name: CI has passed on this commit
+        if: steps.plan.outputs.release == 'true'
+        run: |
+          passed="$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --status success --limit 1 --json databaseId --jq 'length')"
+          if [ "$passed" != '1' ]; then
+            echo "::error::CI has not passed on $GITHUB_SHA: wait for it to finish, or fix what it found, and start the release again."
+            exit 1
+          fi
+
+      - name: Write the version, as one commit on the release branch
+        id: commit
+        if: steps.plan.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          BRANCH: ${{ steps.plan.outputs.branch }}
+        run: |
+          pnpm exec changeset version
+          # The tag is named after the plan: what was written has to be what was planned.
+          written="$(jq -r .version packages/core/package.json)"
+          if [ "$written" != "$VERSION" ]; then
+            echo "::error::\`changeset version\` wrote $written, and $VERSION was planned."
+            exit 1
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --create "$BRANCH"
+          # Where `changeset version` writes: the changesets it used up, and the version and
+          # changelog of every workspace package.
+          git add --all -- .changeset packages apps
+          # No hooks: they gate a person's commit, and CI has run their checks on this code.
+          git commit --no-verify --message "chore: release $VERSION"
+          # Forced: the branch is this workflow's own, and a run that is started again after a
+          # failure makes the commit anew.
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # A version that is on npm already is left alone, so this can be repeated.
+      - name: Publish to npm
+        if: steps.plan.outputs.release == 'true'
+        run: pnpm release
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Open the pull request that brings the version to the default branch
+        if: steps.plan.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          BRANCH: ${{ steps.plan.outputs.branch }}
+        run: |
+          # A run that is started again finds the pull request of the run before.
+          open="$(gh pr list --head "$BRANCH" --base "$DEFAULT_BRANCH" --state open --json number --jq '.[].number')"
+          if [ -n "$open" ]; then
+            echo "The pull request is open already: #$open."
+            exit 0
+          fi
+          body="$RUNNER_TEMP/pull-request.md"
+          {
+            echo "This is the commit that was published to npm as $VERSION, and the one the tag \`$TAG\` is put on."
+            echo
+            echo "Merging it brings the version numbers and the changelogs to \`$DEFAULT_BRANCH\`. Until then the branch still says the version before, and the Release workflow refuses to release again."
+          } > "$body"
+          gh pr create --head "$BRANCH" --base "$DEFAULT_BRANCH" --title "chore: release $VERSION" --body-file "$body"
+
+      - name: Tag the commit and create the GitHub Release
+        if: steps.plan.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          # The release's text is the version's part of the core package's changelog.
+          notes="$RUNNER_TEMP/release-notes.md"
+          awk -v heading="## $VERSION" '$0 == heading { on = 1; next } on && /^## / { exit } on' \
+            packages/core/CHANGELOG.md > "$notes"
+          # 1.0.0-beta.1 is not the latest release.
+          kind=()
+          case "$VERSION" in *-*) kind=(--prerelease) ;; esac
+          # One call makes the tag and the release: there is never a tag without its release.
+          gh release create "$TAG" --target "$SHA" --title "$VERSION" --notes-file "$notes" "${kind[@]}"
+          echo "Released $VERSION: tag \`$TAG\` on $SHA." >> "$GITHUB_STEP_SUMMARY"
+
+      # It builds the version's site from the tag, attaches it to the release and deploys.
+      # Started here: nothing this workflow does with its token starts a workflow by an event.
+      - name: Start the After release workflow
+        if: steps.plan.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: gh workflow run after-release.yml --ref "$DEFAULT_BRANCH" --raw-field version="$VERSION"

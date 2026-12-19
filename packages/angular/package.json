@@ -1,0 +1,60 @@
+{
+  "name": "@empty-tortilla/angular",
+  "version": "0.0.1",
+  "description": "Angular standalone components for empty-tortilla headless web components",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/empty-tortilla/empty-tortilla.git",
+    "directory": "packages/angular"
+  },
+  "homepage": "https://github.com/empty-tortilla/empty-tortilla#readme",
+  "bugs": {
+    "url": "https://github.com/empty-tortilla/empty-tortilla/issues"
+  },
+  "type": "module",
+  "main": "./dist/fesm2022/index.js",
+  "module": "./dist/fesm2022/index.js",
+  "types": "./dist/fesm2022/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/fesm2022/index.d.ts",
+      "import": "./dist/fesm2022/index.js",
+      "default": "./dist/fesm2022/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "rm -rf dist && ngc -p tsconfig.json && node scripts/add-js-extensions.mjs",
+    "lint": "ngc -p tsconfig.json --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "peerDependencies": {
+    "@angular/common": ">=21.0.0",
+    "@angular/core": ">=21.0.0",
+    "@angular/forms": ">=21.0.0",
+    "rxjs": "^7.4.0"
+  },
+  "dependencies": {
+    "@empty-tortilla/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@angular/common": "^21.0.0",
+    "@angular/compiler": "^21.0.0",
+    "@angular/compiler-cli": "^21.0.0",
+    "@angular/core": "^21.0.0",
+    "@angular/forms": "^21.0.0",
+    "rxjs": "^7.8.0",
+    "typescript": "^5.9.3"
+  }
+}

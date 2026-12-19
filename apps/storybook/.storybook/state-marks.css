@@ -1,0 +1,60 @@
+/* State marks: the least a story needs to show which state it is in.
+
+   Most unstyled stories are fine bare; their point is behaviour, and the Default convention is
+   that the library adds nothing. But a story named for a state ("Checked", "3 of 5", "Selected
+   item") is wrong when bare markup draws every state the same. Those stories set
+   `parameters: { stateMarks: true }`; preview.ts then wraps them in `[data-story-state-marks]`,
+   and only these rules apply. They draw state, nothing else: no colour scheme, no layout, no
+   sizes beyond what a bar or a dial needs to be visible at all.
+
+   Selectors are the library's own contract (ARIA state and `data-state` on parts), so a
+   story's own `<style>` can add a component-specific rule under the same scope. */
+
+[data-story-state-marks]
+  :is(
+    [aria-checked='true'],
+    [aria-selected='true'],
+    [aria-pressed='true'],
+    [aria-current]:not([aria-current='false']),
+    [data-part][data-state~='on'],
+    [data-part][data-state~='selected'],
+    [data-part][data-state~='active'],
+    [data-part][data-state~='filled']
+  ) {
+  outline: 2px solid var(--demo-accent);
+  outline-offset: 2px;
+  font-weight: 600;
+}
+
+[data-story-state-marks] [aria-checked='mixed'] {
+  outline: 2px dashed var(--demo-accent);
+  outline-offset: 2px;
+}
+
+[data-story-state-marks] :is([aria-disabled='true'], :disabled) {
+  opacity: 0.5;
+}
+
+[data-story-state-marks] [aria-invalid='true'] {
+  outline: 2px solid var(--demo-danger);
+  outline-offset: 2px;
+}
+
+/* A mark drawn with an outline takes the place of the browser's focus ring on that element, so
+   keyboard focus on a marked item would not show at all. Focus doubles the mark's width: marked,
+   focused, and both stay three different looks, in forced colours too. */
+[data-story-state-marks]
+  :is(
+    [aria-checked='true'],
+    [aria-checked='mixed'],
+    [aria-selected='true'],
+    [aria-pressed='true'],
+    [aria-current]:not([aria-current='false']),
+    [aria-invalid='true'],
+    [data-part][data-state~='on'],
+    [data-part][data-state~='selected'],
+    [data-part][data-state~='active'],
+    [data-part][data-state~='filled']
+  ):focus-visible {
+  outline-width: 4px;
+}

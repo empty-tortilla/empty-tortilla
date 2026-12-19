@@ -1,0 +1,37 @@
+packages:
+  - 'packages/*'
+  - 'apps/*'
+
+publicHoistPattern:
+  - '*storybook*'
+  - '@storybook/*'
+  - lit
+
+packageExtensions:
+  '@analogjs/vite-plugin-angular@*':
+    peerDependencies:
+      typescript: '*'
+
+patchedDependencies:
+  '@stencil/vitest@1.8.3': patches/@stencil__vitest@1.8.3.patch
+  # The Actions tab's badge kept its count in manager-wide state, so every logged action
+  # re-rendered the whole manager, Controls table included (60-90 ms each): a drag that logs
+  # an Input per step stalled. Redo the patch on a Storybook upgrade unless fixed upstream.
+  storybook@10.6.0: patches/storybook@10.6.0.patch
+
+overrides:
+  # One Playwright in the workspace: the e2e (@playwright/test) and the Storybook runner
+  # (@vitest/browser-playwright) must launch the same installed browsers.
+  playwright: 1.58.2
+  '@playwright/test': 1.58.2
+  'picomatch@<2.3.2': '>=2.3.2'
+  'picomatch@>=4.0.0 <4.0.4': '>=4.0.4'
+  'brace-expansion@>=1.0.0 <=1.1.11': '>=1.1.12'
+  'brace-expansion@>=2.0.0 <2.0.3': '>=2.0.3'
+
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
+  unrs-resolver: true

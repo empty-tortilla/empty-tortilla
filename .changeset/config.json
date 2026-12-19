@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config/schema.json",
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "fixed": [
+    [
+      "@empty-tortilla/core",
+      "@empty-tortilla/react",
+      "@empty-tortilla/vue",
+      "@empty-tortilla/angular",
+      "@empty-tortilla/svelte"
+    ]
+  ],
+  "linked": [],
+  "access": "public",
+  "baseBranch": "master",
+  "updateInternalDependencies": "patch",
+  "ignore": []
+}

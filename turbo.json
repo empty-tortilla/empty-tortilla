@@ -1,0 +1,112 @@
+{
+  "$schema": "https://v2-9-18.turborepo.dev/schema.json",
+  "globalDependencies": ["pnpm-lock.yaml", "tsconfig*.json", ".prettierrc*", "eslint.config.*"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "src/**",
+        "scripts/**",
+        "stencil.config.ts",
+        "tsconfig*.json",
+        "package.json",
+        "vite.config.*",
+        "svelte.config.*",
+        "index.html",
+        "public/**"
+      ],
+      "outputs": ["dist/**", "www/**", "storybook-static/**"]
+    },
+    "@empty-tortilla/core#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "src/**",
+        "scripts/**",
+        "stencil.config.ts",
+        "tsconfig*.json",
+        "package.json",
+        "../../scripts/generate-svelte.mjs"
+      ],
+      "outputs": ["dist/**", "www/**"]
+    },
+    "@empty-tortilla/storybook#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "../../packages/core/src/**/*.stories.*",
+        "../../packages/core/src/story-utils.ts",
+        "!debug-storybook.log",
+        "!.claude/**"
+      ],
+      "outputs": ["storybook-static/**"]
+    },
+    "@empty-tortilla/site#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$"],
+      "outputs": ["dist/**"]
+    },
+    "test": {
+      "dependsOn": ["^build", "build"],
+      "inputs": [
+        "src/**",
+        "test-setup.*",
+        "vitest.config.*",
+        "jest.config.*",
+        "stencil.config.ts",
+        "package.json"
+      ],
+      "outputs": ["coverage/**"]
+    },
+    "@empty-tortilla/storybook#test": {
+      "dependsOn": ["^build", "build", "@empty-tortilla/core#test"],
+      "inputs": [
+        ".storybook/**",
+        "test-setup.*",
+        "vitest.config.*",
+        "../../packages/core/src/**/*.stories.*",
+        "../../packages/core/src/story-utils.ts",
+        "package.json"
+      ],
+      "outputs": []
+    },
+    "test:e2e": {
+      "dependsOn": ["^build"],
+      "inputs": ["src/**", "playwright.config.*", "e2e-utils.*", "package.json"],
+      "outputs": ["test-results/**", "playwright-report/**"]
+    },
+    "dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^build"],
+      "inputs": ["src/**", "eslint.config.*", ".prettierrc*", "tsconfig*.json", "package.json"],
+      "outputs": []
+    },
+    "test:storybook": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        ".storybook/**",
+        "src/**",
+        "../../packages/core/src/**/*.stories.*",
+        "package.json"
+      ],
+      "outputs": []
+    },
+    "test:smoke": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "src/**",
+        "index.html",
+        "public/**",
+        "smoke.ts",
+        "playwright.config.*",
+        "vite.config.*",
+        "tsconfig*.json",
+        "package.json"
+      ],
+      "outputs": ["test-results/**"]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+pnpm exec lint-staged
+pnpm audit:stories && pnpm audit:names && pnpm audit:parts && pnpm audit:i18n && pnpm audit:composition && pnpm audit:events && pnpm audit:theme && pnpm audit:live && pnpm audit:licenses && pnpm audit:forms && pnpm audit:props
+pnpm --filter @empty-tortilla/core build && pnpm --filter @empty-tortilla/core size
+# Every package type-checks (the react wrapper once broke here unnoticed).
+pnpm lint
+# The specs, e2e files and stories type-check too: Vitest, Playwright and Storybook only strip types.
+pnpm typecheck:tests
+node scripts/test-changed-stories.mjs

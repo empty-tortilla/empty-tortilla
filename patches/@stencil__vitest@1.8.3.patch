@@ -1,0 +1,20 @@
+diff --git a/dist/bin/stencil-test.js b/dist/bin/stencil-test.js
+index 5f432f8800c5fbedbf6c5757dc9a5579f3465d77..e1f8ea7e4886a85ce541393263d3ff8fd0a142f0 100755
+--- a/dist/bin/stencil-test.js
++++ b/dist/bin/stencil-test.js
+@@ -234,7 +234,6 @@ function runTests() {
+     vitestProcess = spawn('npx', commandArgs, {
+         cwd,
+         stdio: 'inherit',
+-        shell: true,
+         env: {
+             ...process.env,
+             NODE_ENV: 'test',
+@@ -630,7 +629,6 @@ process.on('SIGTERM', () => cleanup());
+     stencilArgs.push(...args.stencilArgs);
+     stencilProcess = spawn('npx', stencilArgs, {
+         cwd,
+-        shell: true,
+     });
+     // Pipe stdout and watch for build completion
+     stencilProcess.stdout?.on('data', handleStencilOutput);
