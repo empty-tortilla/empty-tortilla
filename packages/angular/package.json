@@ -1,6 +1,6 @@
 {
   "name": "@empty-tortilla/angular",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Angular standalone components for empty-tortilla headless web components",
   "license": "MIT",
   "repository": {
