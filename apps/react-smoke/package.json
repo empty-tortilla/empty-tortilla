@@ -12,12 +12,12 @@
     "@empty-tortilla/core": "workspace:*",
     "@empty-tortilla/react": "workspace:*",
     "@iconify-icons/mdi": "^2.0.0",
-    "react": "^19.2.4",
+    "react": "^19.3.1",
     "react-dom": "^19.2.4"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2",
-    "@types/react": "^19.2.14",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^4.5.2",
     "typescript": "^5.9.3",
