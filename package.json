@@ -51,7 +51,7 @@
     "@bcoe/v8-coverage": "^1.0.2",
     "@changesets/cli": "^2.31.0",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.58.2",
+    "@playwright/test": "^1.66.0",
     "@stencil/eslint-plugin": "^1.4.2",
     "acorn": "^8.18.0",
     "ast-v8-to-istanbul": "^1.0.6",
