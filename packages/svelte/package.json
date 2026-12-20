@@ -1,6 +1,6 @@
 {
   "name": "@empty-tortilla/svelte",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "empty-tortilla headless web components, registered for Svelte",
   "license": "MIT",
   "repository": {
