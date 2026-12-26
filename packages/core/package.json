@@ -105,7 +105,7 @@
     "@playwright/test": "^1.58.2",
     "@size-limit/preset-small-lib": "^11.0.0",
     "@stencil/angular-output-target": "^1.6.0",
-    "@stencil/core": "^4.45.7",
+    "@stencil/core": "^4.45.8",
     "@stencil/react-output-target": "^1.9.0",
     "@stencil/vitest": "^1.16.3",
     "@stencil/vue-output-target": "^0.15.2",
