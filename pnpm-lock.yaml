@@ -38,7 +38,7 @@ importers:
         version: 1.58.2
       '@stencil/eslint-plugin':
         specifier: ^1.4.2
-        version: 1.4.2(@stencil/core@4.45.7)(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3)
+        version: 1.4.2(@stencil/core@4.45.8)(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3)
       acorn:
         specifier: ^8.18.0
         version: 8.18.0
@@ -380,19 +380,19 @@ importers:
         version: 11.2.0(size-limit@11.2.0)
       '@stencil/angular-output-target':
         specifier: ^1.6.0
-        version: 1.6.0(@stencil/core@4.45.7)
+        version: 1.6.0(@stencil/core@4.45.8)
       '@stencil/core':
-        specifier: ^4.45.7
-        version: 4.45.7
+        specifier: ^4.45.8
+        version: 4.45.8
       '@stencil/react-output-target':
         specifier: ^1.9.0
-        version: 1.9.0(@stencil/core@4.45.7)(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+        version: 1.9.0(@stencil/core@4.45.8)(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@stencil/vitest':
         specifier: ^1.16.3
-        version: 1.16.3(@playwright/test@1.58.2)(@stencil/core@4.45.7)(@vitest/browser-playwright@4.1.12)(jsdom@26.1.0)(playwright@1.58.2)(vitest@4.1.12)
+        version: 1.16.3(@playwright/test@1.58.2)(@stencil/core@4.45.8)(@vitest/browser-playwright@4.1.12)(jsdom@26.1.0)(playwright@1.58.2)(vitest@4.1.12)
       '@stencil/vue-output-target':
         specifier: ^0.15.2
-        version: 0.15.2(@stencil/core@4.45.7)(vue@3.5.48(typescript@5.9.3))
+        version: 0.15.2(@stencil/core@4.45.8)(vue@3.5.48(typescript@5.9.3))
       '@types/node':
         specifier: ^22.20.5
         version: 22.20.5
@@ -438,7 +438,7 @@ importers:
     devDependencies:
       '@stencil/react-output-target':
         specifier: ^1.9.0
-        version: 1.9.0(@stencil/core@4.45.7)(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+        version: 1.9.0(@stencil/core@4.45.8)(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@types/react':
         specifier: ^19.2.14
         version: 19.2.14
@@ -3100,8 +3100,8 @@ packages:
     peerDependencies:
       '@stencil/core': '>=2.0.0 || >=3 || >=4.0.0 || ^5.0.0 || >=5.0.0-beta.18'
 
-  '@stencil/core@4.45.7':
-    resolution: {integrity: sha512-YX7ijMiu/yckfW3FVCG18mbxmOXuKgzZQblE2wx/iWbelwozycvm+j9Sar4xG2rldeFzmaUPtzeHdjbNR3YfNw==}
+  '@stencil/core@4.45.8':
+    resolution: {integrity: sha512-DRb4P6+RaFATfxRcG0n1FgW3l2gCXEP+fKCKdIncf09JnVYEPfsdvaewb3JyRMI5ruN7E2db+Qtj0ZnifJBUFQ==}
     engines: {node: '>=16.0.0', npm: '>=7.10.0'}
     hasBin: true
 
@@ -8792,11 +8792,11 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@stencil/angular-output-target@1.6.0(@stencil/core@4.45.7)':
+  '@stencil/angular-output-target@1.6.0(@stencil/core@4.45.8)':
     dependencies:
-      '@stencil/core': 4.45.7
+      '@stencil/core': 4.45.8
 
-  '@stencil/core@4.45.7':
+  '@stencil/core@4.45.8':
     optionalDependencies:
       '@rollup/rollup-darwin-arm64': 4.44.0
       '@rollup/rollup-darwin-x64': 4.44.0
@@ -8807,9 +8807,9 @@ snapshots:
       '@rollup/rollup-win32-arm64-msvc': 4.44.0
       '@rollup/rollup-win32-x64-msvc': 4.44.0
 
-  '@stencil/eslint-plugin@1.4.2(@stencil/core@4.45.7)(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3)':
+  '@stencil/eslint-plugin@1.4.2(@stencil/core@4.45.8)(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3)':
     dependencies:
-      '@stencil/core': 4.45.7
+      '@stencil/core': 4.45.8
       eslint-utils: 3.0.0(eslint@10.17.0(jiti@2.7.0))
       jsdom: 27.4.0
       tsutils: 3.21.0(typescript@5.9.3)
@@ -8825,7 +8825,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@stencil/react-output-target@1.9.0(@stencil/core@4.45.7)(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
+  '@stencil/react-output-target@1.9.0(@stencil/core@4.45.8)(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
     dependencies:
       '@lit/react': 1.0.8(@types/react@19.2.14)
       html-react-parser: 5.2.17(@types/react@19.2.14)(react@19.2.4)
@@ -8834,28 +8834,28 @@ snapshots:
       react-style-stringify: 1.2.0
       ts-morph: 28.0.0
     optionalDependencies:
-      '@stencil/core': 4.45.7
+      '@stencil/core': 4.45.8
     transitivePeerDependencies:
       - '@types/react'
 
-  '@stencil/vitest@1.16.3(@playwright/test@1.58.2)(@stencil/core@4.45.7)(@vitest/browser-playwright@4.1.12)(jsdom@26.1.0)(playwright@1.58.2)(vitest@4.1.12)':
+  '@stencil/vitest@1.16.3(@playwright/test@1.58.2)(@stencil/core@4.45.8)(@vitest/browser-playwright@4.1.12)(jsdom@26.1.0)(playwright@1.58.2)(vitest@4.1.12)':
     dependencies:
-      '@stencil/core': 4.45.7
+      '@stencil/core': 4.45.8
       jiti: 2.7.0
       local-pkg: 2.0.0
       vitest: 4.1.12(@types/node@22.20.5)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@26.1.0)(vite@8.4.4(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.97.3)(yaml@2.8.3))
-      vitest-environment-stencil: 1.16.3(@playwright/test@1.58.2)(@stencil/core@4.45.7)(@vitest/browser-playwright@4.1.12)(jsdom@26.1.0)(playwright@1.58.2)(vitest@4.1.12)
+      vitest-environment-stencil: 1.16.3(@playwright/test@1.58.2)(@stencil/core@4.45.8)(@vitest/browser-playwright@4.1.12)(jsdom@26.1.0)(playwright@1.58.2)(vitest@4.1.12)
     optionalDependencies:
       '@playwright/test': 1.58.2
       '@vitest/browser-playwright': 4.1.12(playwright@1.58.2)(vite@8.4.4(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.97.3)(yaml@2.8.3))(vitest@4.1.12)
       jsdom: 26.1.0
       playwright: 1.58.2
 
-  '@stencil/vue-output-target@0.15.2(@stencil/core@4.45.7)(vue@3.5.48(typescript@5.9.3))':
+  '@stencil/vue-output-target@0.15.2(@stencil/core@4.45.8)(vue@3.5.48(typescript@5.9.3))':
     dependencies:
       vue: 3.5.48(typescript@5.9.3)
     optionalDependencies:
-      '@stencil/core': 4.45.7
+      '@stencil/core': 4.45.8
 
   '@storybook/addon-a11y@10.6.11(storybook@10.6.11(patch_hash=d5f250edc5b5d852726d662a5df64edc84b76eab990d90c53c552b995fa074a4)(@types/react@19.2.14)(prettier@3.8.1)(react@19.2.4))':
     dependencies:
@@ -12807,10 +12807,10 @@ snapshots:
     optionalDependencies:
       vite: 8.4.4(@types/node@25.5.0)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.97.3)(yaml@2.8.3)
 
-  vitest-environment-stencil@1.16.3(@playwright/test@1.58.2)(@stencil/core@4.45.7)(@vitest/browser-playwright@4.1.12)(jsdom@26.1.0)(playwright@1.58.2)(vitest@4.1.12):
+  vitest-environment-stencil@1.16.3(@playwright/test@1.58.2)(@stencil/core@4.45.8)(@vitest/browser-playwright@4.1.12)(jsdom@26.1.0)(playwright@1.58.2)(vitest@4.1.12):
     dependencies:
-      '@stencil/core': 4.45.7
-      '@stencil/vitest': 1.16.3(@playwright/test@1.58.2)(@stencil/core@4.45.7)(@vitest/browser-playwright@4.1.12)(jsdom@26.1.0)(playwright@1.58.2)(vitest@4.1.12)
+      '@stencil/core': 4.45.8
+      '@stencil/vitest': 1.16.3(@playwright/test@1.58.2)(@stencil/core@4.45.8)(@vitest/browser-playwright@4.1.12)(jsdom@26.1.0)(playwright@1.58.2)(vitest@4.1.12)
     transitivePeerDependencies:
       - '@playwright/test'
       - '@stencil/mock-doc'
