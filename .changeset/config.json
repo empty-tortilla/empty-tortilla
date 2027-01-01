@@ -13,6 +13,7 @@
   ],
   "linked": [],
   "access": "public",
+  "privatePackages": { "version": true, "tag": false },
   "baseBranch": "master",
   "updateInternalDependencies": "patch",
   "ignore": []
