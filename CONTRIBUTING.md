@@ -2,7 +2,7 @@
 
 ## Dev setup
 
-**Requirements:** Node >=22.13.0, pnpm >=11.0.0
+**Requirements:** Node >=22.22.1, pnpm >=11.0.0
 
 ```bash
 git clone https://github.com/empty-tortilla/empty-tortilla.git

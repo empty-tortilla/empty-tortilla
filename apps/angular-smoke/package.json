@@ -24,6 +24,6 @@
     "@angular/compiler-cli": "^22.3.4",
     "@playwright/test": "^1.66.1",
     "typescript": "~6.0.3",
-    "vite": "^8.4.4"
+    "vite": "^8.4.6"
   }
 }

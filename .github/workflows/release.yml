@@ -115,7 +115,8 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch --create "$BRANCH"
           # Where `changeset version` writes: the changesets it used up, and the version and
-          # changelog of every workspace package.
+          # changelog of every workspace package (the private ones because of `privatePackages` in
+          # .changeset/config.json).
           git add --all -- .changeset packages apps
           # No hooks: they gate a person's commit, and CI has run their checks on this code.
           git commit --no-verify --message "chore: release $VERSION"
