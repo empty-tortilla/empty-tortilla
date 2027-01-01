@@ -183,15 +183,6 @@ export async function oneHitTarget(page: Page, children: string): Promise<void> 
   if (isWebKit(page)) await page.addStyleTag({ content: `${children} { pointer-events: none; }` });
 }
 
-/**
- * Why a test about a control stood up with `writing-mode` skips on WebKit: Playwright's WebKit
- * for Linux computes `writing-mode: horizontal-tb` on an `<input>` whatever its style says (the
- * vertical form controls Safari has had since 17.4 are not in this build), so a vertical range
- * lies flat there and takes its presses along the x axis.
- */
-export const WEBKIT_NO_VERTICAL_CONTROLS =
-  "Playwright's WebKit keeps an <input> horizontal: writing-mode computes to horizontal-tb on it";
-
 type TouchType = 'touchStart' | 'touchMove' | 'touchEnd';
 type RawTouch = (type: TouchType, points: Required<TouchPoint>[]) => Promise<unknown>;
 

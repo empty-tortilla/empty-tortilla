@@ -14,10 +14,23 @@ updates:
           - '@storybook/*'
           - storybook
           - eslint-plugin-storybook
+      # A bump needs two changes by hand on its branch: the Screenshots job's image in ci.yml (the
+      # job stops on a mismatch) and the baselines (`pnpm test:screenshots:update`).
       playwright:
         patterns:
           - '@playwright/*'
           - playwright
+      # Angular's packages name each other by exact version: one of them bumped alone does not
+      # build. A major also needs the TypeScript it supports, which is not in the group (only
+      # the two Angular packages follow Angular's TypeScript) and is moved by hand.
+      angular:
+        patterns:
+          - '@angular/*'
+      # The same for Vitest: `vitest` refuses a browser or coverage package of another version.
+      vitest:
+        patterns:
+          - '@vitest/*'
+          - vitest
     ignore:
       # A Storybook major is a migration (stories, manager code and the patch in
       # pnpm-workspace.yaml), done by hand. Minor and patch releases still come as one group.

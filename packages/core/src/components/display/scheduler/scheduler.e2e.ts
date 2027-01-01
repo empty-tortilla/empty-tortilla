@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '../../../e2e-fixtures';
 import {
+  afterFrames,
   setContent,
   runAxe,
   spyOnEvent,
@@ -1017,6 +1018,12 @@ test.describe('empty-tortilla-scheduler touch', { tag: '@mobile' }, () => {
       `[data-part="day-column"][data-date="2026-04-15"] [data-part="slot"][data-time="${time}"]`,
     );
 
+  // A mouse drag ends in a click, so the scheduler ignores clicks until a timer it sets at the
+  // release has run. A timer set here runs after that one. On a busy machine a key or a tap sent
+  // right after the release can arrive before it, which no person is quick enough to do.
+  const clicksCountAgain = (page: Page) =>
+    page.evaluate(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+
   test('after a touch drag the next Enter and tap are clicks', async ({ page }) => {
     await mount(page, 'view="week" movable');
     await oneHitTarget(page, '[data-part="event"] *');
@@ -1027,6 +1034,9 @@ test.describe('empty-tortilla-scheduler touch', { tag: '@mobile' }, () => {
     const to = await centreOf(ownSlot(page, webkit ? '10:00' : '12:00'));
     await touchDrag(page, from, to, { holdMs: 650 });
     await expect.poll(async () => (await moves()).length).toBe(1);
+    await clicksCountAgain(page);
+    // The event is redrawn in its new slot before it is measured for the second drag.
+    await afterFrames(page);
     await eventOf(page, 'design').focus();
     await page.keyboard.press('Enter');
     expect(await clicks()).toEqual([{ event: expect.objectContaining({ id: 'design' }) }]);
@@ -1036,6 +1046,7 @@ test.describe('empty-tortilla-scheduler touch', { tag: '@mobile' }, () => {
     const back = webkit ? await centreOf(ownSlot(page, '11:00')) : from;
     await touchDrag(page, again, back, { holdMs: 650 });
     await expect.poll(async () => (await moves()).length).toBe(2);
+    await clicksCountAgain(page);
     await eventOf(page, 'fixed').tap();
     expect((await clicks()).map((c: any) => c.event.id)).toEqual(['design', 'fixed']);
   });

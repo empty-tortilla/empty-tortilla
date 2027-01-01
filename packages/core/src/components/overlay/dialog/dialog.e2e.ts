@@ -599,12 +599,13 @@ test.describe('empty-tortilla-dialog focus containment and return', () => {
     await page.keyboard.press('Shift+Tab');
     await expect(page.locator('#save')).toBeFocused();
     // Clicking the text focuses the trap's wrapper, and Tab is the browser's while a stop lies
-    // ahead. Chromium and Firefox start from the wrapper, at the first stop; WebKit starts from
-    // the clicked text (its sequential focus navigation starting point), at the stop after it.
+    // ahead. Chromium starts from the wrapper, at the first stop; WebKit and Firefox (162; older
+    // ones did as Chromium) start from the clicked text (the sequential focus navigation starting
+    // point), at the stop after it.
     await page.locator('#text').click();
     await page.keyboard.press('Tab');
     await expect(
-      page.locator(browserName === 'webkit' ? '#a' : '[data-part="close-button"]'),
+      page.locator(browserName === 'chromium' ? '[data-part="close-button"]' : '#a'),
     ).toBeFocused();
   });
 

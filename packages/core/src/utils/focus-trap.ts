@@ -160,11 +160,11 @@ function composedPosition(a: Node, b: Node): number {
  *   stops first, so the trap walks the panel's own sequence itself.
  *
  * `pressed` is the node the last press landed on. A click on body text focuses the panel, but
- * WebKit's Tab then moves on from the clicked text, not from the panel (its sequential focus
- * navigation starting point): clicked after the last stop, Tab would leave the panel. So a
- * forward Tab from a non-stop counts from the pressed node when it lies inside the focused
- * element. Chromium and Firefox move on from the panel, which has a stop after it whenever the
- * pressed node does.
+ * Tab in WebKit, and in Firefox by version 162, then moves on from the clicked text, not from
+ * the panel (the sequential focus navigation starting point): clicked after the last stop, Tab
+ * would leave the panel. So a forward Tab from a non-stop counts from the pressed node when it
+ * lies inside the focused element. Chromium and older Firefox versions move on from the panel,
+ * which has a stop after it whenever the pressed node does.
  */
 function trapTarget(
   panel: HTMLElement,

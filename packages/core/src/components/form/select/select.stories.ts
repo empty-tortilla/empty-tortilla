@@ -289,8 +289,12 @@ export const Multiple: Story = {
     await userEvent.click(options[1]);
     await userEvent.click(options[3]);
     expect(args.onEmptyTortillaSelectChange).toHaveBeenCalled();
-    await waitFor(() => expect(options[1]).toHaveAttribute('aria-selected', 'true'));
-    expect(options[3]).toHaveAttribute('aria-selected', 'true');
+    // Each click is redrawn on its own, so the second option can still be waiting for its redraw
+    // when the first already reads as selected.
+    await waitFor(() => {
+      expect(options[1]).toHaveAttribute('aria-selected', 'true');
+      expect(options[3]).toHaveAttribute('aria-selected', 'true');
+    });
   }),
 };
 

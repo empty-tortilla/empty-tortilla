@@ -7,8 +7,6 @@ import {
   TOUCH_CONTEXT,
   hasTouchInput,
   NO_TOUCH_INPUT,
-  isWebKit,
-  WEBKIT_NO_VERTICAL_CONTROLS,
 } from '../../../e2e-utils';
 
 test.describe('empty-tortilla-slider', { tag: '@mobile' }, () => {
@@ -386,18 +384,6 @@ test.describe('empty-tortilla-slider', { tag: '@mobile' }, () => {
   test('vertical stands the input up: a press at the top is high, at the bottom low, also under RTL', async ({
     page,
   }) => {
-    // Asked of a plain range of the page's own, not the component's: the skip is about the
-    // engine, and a slider that stopped styling its input would still fail where one can stand.
-    const flat = await page.evaluate(() => {
-      const probe = document.createElement('input');
-      probe.type = 'range';
-      probe.style.writingMode = 'vertical-lr';
-      document.documentElement.append(probe);
-      const computed = getComputedStyle(probe).writingMode;
-      probe.remove();
-      return computed !== 'vertical-lr';
-    });
-    test.skip(isWebKit(page) && flat, WEBKIT_NO_VERTICAL_CONTROLS);
     for (const dir of ['ltr', 'rtl']) {
       await setContent(page, VERTICAL(dir));
       const input = page.getByRole('slider', { name: 'Bass' });

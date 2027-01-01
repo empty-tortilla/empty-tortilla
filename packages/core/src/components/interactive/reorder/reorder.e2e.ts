@@ -442,6 +442,11 @@ test.describe('empty-tortilla-reorder focus and gesture edge cases', () => {
     await touch('pointermove', 'l');
     await touch('pointerup', 'l');
     expect((await order(page)).at(-1)).toBe('a');
+    // The moved item's handle takes focus once the new order is rendered, and the browser scrolls
+    // it into view: wait for that, or it undoes the scroll below.
+    await expect(
+      page.locator('empty-tortilla-reorder-item[value="a"] [data-part="handle"]'),
+    ).toBeFocused();
     // The drag is over, so nothing scrolls the box any more.
     await page.evaluate(() => document.getElementById('box')!.scrollTo(0, 0));
     // Ten frames, not a fixed delay: an edge scroll still running moves the box once a frame,
