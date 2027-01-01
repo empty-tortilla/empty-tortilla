@@ -13,7 +13,7 @@
     "@empty-tortilla/core": "workspace:*",
     "@empty-tortilla/svelte": "workspace:*",
     "@iconify-icons/mdi": "^2.0.0",
-    "svelte": "^5.61.1"
+    "svelte": "^5.63.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
