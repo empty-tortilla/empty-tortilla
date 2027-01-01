@@ -1,5 +1,12 @@
 # @empty-tortilla/vue
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [0febca2]
+  - @empty-tortilla/core@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes
