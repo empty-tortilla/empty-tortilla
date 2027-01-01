@@ -19,7 +19,11 @@
   // (Analog's) only link the files under it.
   "angularCompilerOptions": {
     "compilationMode": "partial",
-    "strictInjectionParameters": true
+    "strictInjectionParameters": true,
+    // Angular 22 checks the types in `host` listeners by default. The accessors that Stencil's
+    // output target generates read `$event.target?.["value"]`, which `EventTarget` does not
+    // declare. This is about these sources only: an app never compiles them.
+    "typeCheckHostBindings": false
   },
   "include": ["src"],
   "exclude": ["node_modules", "dist"]

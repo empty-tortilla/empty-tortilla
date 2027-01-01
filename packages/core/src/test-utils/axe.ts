@@ -3,11 +3,18 @@ import axeCore from 'axe-core';
 export type AxeResults = axeCore.AxeResults;
 export type AxeTarget = axeCore.ElementContext | string;
 
-/** Run axe-core against an element, Document, or HTML string. */
+/**
+ * Run axe-core against an element, Document, or HTML string.
+ *
+ * Every rule runs, but only violations are reported node by node (`resultTypes`): a passed rule
+ * keeps one node. By default axe writes a CSS selector for every node that passed, and each one
+ * is a search of the mock document. On a calendar that was nine tenths of the time, and a slow
+ * runner took it past the test's time limit.
+ */
 export async function axe(target: AxeTarget, options?: axeCore.RunOptions): Promise<AxeResults> {
   ensureAxeGlobals();
   const context = typeof target === 'string' ? htmlToElement(target) : target;
-  return axeCore.run(context, options ?? {});
+  return axeCore.run(context, { resultTypes: ['violations'], ...options });
 }
 
 function ensureAxeGlobals(): void {

@@ -2,9 +2,11 @@ import { beforeAll, expect } from 'vitest';
 import { toHaveNoViolations } from './test-utils/axe';
 
 declare module 'vitest' {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the shape vitest's own declaration has
-  interface Matchers<T = any> {
-    toHaveNoViolations(): void;
+  // The type parameters repeat vitest's own declaration: TypeScript merges the two only when
+  // they are identical.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- T is part of that declaration
+  interface Matchers<R extends void | Promise<void> = void | Promise<void>, T = unknown> {
+    toHaveNoViolations(): R;
   }
 }
 
